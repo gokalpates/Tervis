@@ -2,6 +2,8 @@
 
 #include <Rendering/gceDefaultRenderer.h>
 
+#include "System/TervisMainSystem.h"
+
 namespace tervis
 {
     class Tervis : public gce::Application
@@ -10,6 +12,8 @@ namespace tervis
             Tervis(gce::Services& services) : gce::Application(services)
             {
                 SetRenderer(std::make_unique<gce::DefaultRenderer>(services));
+
+                AddSystem(std::make_unique<TervisMainSystem>(services));
             }
 
             ~Tervis() override
