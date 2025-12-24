@@ -1,0 +1,3 @@
+[submodule "Tervis/ThirdParty/GCE"]
+	path = Tervis/ThirdParty/GCE
+	url = https://github.com/gokalpates/GCE.git
