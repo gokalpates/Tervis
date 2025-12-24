@@ -1,6 +1,24 @@
-#include <iostream>
+#include <Core/gceEntryPoint.h>
 
-int main()
+#include <Rendering/gceDefaultRenderer.h>
+
+namespace tervis
 {
-	std::cout << "Hello World.";
+    class Tervis : public gce::Application
+    {
+        public:
+            Tervis(gce::Services& services) : gce::Application(services)
+            {
+                SetRenderer(std::make_unique<gce::DefaultRenderer>(services));
+            }
+
+            ~Tervis() override
+            {
+            }
+    };
+}  // namespace tervis
+
+std::unique_ptr<gce::Application> CreateClientApplication(gce::Services& services)
+{
+    return std::make_unique<tervis::Tervis>(services);
 }
