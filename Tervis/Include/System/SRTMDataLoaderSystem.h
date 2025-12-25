@@ -14,13 +14,9 @@ namespace tervis
             void Shutdown() override;
 
         private:
-            void DrawSRTMDataFolderPathText();
-            void SelectSRTMDataFolderPath();
+            void LoadSRTMData(const std::filesystem::path& folderPath);
 
             gce::LoggerService& m_LoggerService;
             gce::PathService& m_PathService;
-            gce::DialogService& m_DialogService;
-
-            std::filesystem::path m_SRTMDataFolderPath;
     };
 }  // namespace tervis

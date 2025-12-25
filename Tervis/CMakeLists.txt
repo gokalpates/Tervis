@@ -4,12 +4,12 @@ add_executable(Tervis
 
  "Include/Mapping/WGS84Point.h"
  "Include/Mapping/SRTMData.h"
- "Include/System/SRTMDataLoaderSystem.h"
  "Include/Rendering/TervisRenderer.h"
+ "Include/System/SRTMDataLoaderSystem.h"
 
  "Source/Mapping/SRTMData.cpp"
- "Source/System/SRTMDataLoaderSystem.cpp"
  "Source/Rendering/TervisRenderer.cpp"
+ "Source/System/SRTMDataLoaderSystem.cpp"
 
  "Source/Tervis.cpp"
 

@@ -11,12 +11,15 @@ namespace tervis
             Tervis(gce::Services& services) : gce::Application(services)
             {
                 SetRenderer(std::make_unique<TervisRenderer>(services));
+
                 AddSystem(std::make_unique<SRTMDataLoaderSystem>(services));
             }
 
             ~Tervis() override
             {
             }
+
+        private:
     };
 }  // namespace tervis
 

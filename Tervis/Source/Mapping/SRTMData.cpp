@@ -1,9 +1,5 @@
 #include "Mapping/SRTMData.h"
 
-#include <tiffio.h>
-
-#include <Core/gceTextFile.h>
-
 namespace tervis
 {
     SRTMData::SRTMData()
@@ -14,7 +10,7 @@ namespace tervis
     {
     }
 
-    bool SRTMData::LoadSRTMDataFromDisk(const std::filesystem::path& folderPath)
+    bool SRTMData::LoadSRTMDataFromDisk(const std::filesystem::path& folderPath, const std::filesystem::path& fileName)
     {
         if (!LoadWorldData(folderPath))
         {
