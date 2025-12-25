@@ -17,3 +17,6 @@ target_include_directories (Tervis PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
 
 add_subdirectory("ThirdParty/GCE")
 target_link_libraries(Tervis PUBLIC Engine)
+
+add_subdirectory("ThirdParty/libtiff")
+target_link_libraries(Tervis PUBLIC TIFF::tiff)
