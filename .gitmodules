@@ -1,3 +1,6 @@
 [submodule "Tervis/ThirdParty/GCE"]
 	path = Tervis/ThirdParty/GCE
 	url = https://github.com/gokalpates/GCE.git
+[submodule "Tervis/ThirdParty/libtiff"]
+	path = Tervis/ThirdParty/libtiff
+	url = https://github.com/libsdl-org/libtiff.git
