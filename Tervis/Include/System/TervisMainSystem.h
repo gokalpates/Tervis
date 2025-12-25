@@ -15,5 +15,7 @@ namespace tervis
 
         private:
             gce::LoggerService& m_LoggerService;
+            gce::PathService& m_PathService;
+            gce::DialogService& m_DialogService;
     };
 }  // namespace tervis

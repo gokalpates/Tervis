@@ -3,9 +3,11 @@ cmake_minimum_required (VERSION 3.20)
 add_executable(Tervis 
 
 "Include/Mapping/WGS84Point.h"
+"Include/Mapping/SRTMData.h"
 "Include/System/TervisMainSystem.h"
 "Include/Rendering/TervisRenderer.h"
 
+"Source/Mapping/SRTMData.cpp"
 "Source/System/TervisMainSystem.cpp"
 "Source/Rendering/TervisRenderer.cpp"
 

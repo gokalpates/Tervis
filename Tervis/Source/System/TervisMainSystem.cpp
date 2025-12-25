@@ -1,8 +1,13 @@
 #include "System/TervisMainSystem.h"
 
+#include <imgui.h>
+
 namespace tervis
 {
-    TervisMainSystem::TervisMainSystem(gce::Services& services) : m_LoggerService(services.GetLoggerService())
+    TervisMainSystem::TervisMainSystem(gce::Services& services)
+        : m_LoggerService(services.GetLoggerService()),
+          m_PathService(services.GetPathService()),
+          m_DialogService(services.GetDialogService())
     {
     }
 
@@ -17,6 +22,15 @@ namespace tervis
 
     void TervisMainSystem::Update()
     {
+        if (ImGui::Begin("SRTM Data Loader"))
+        {
+            if (ImGui::Button("Load SRTM Data"))
+            {
+                auto folderPath = m_DialogService.SelectFolder("Load SRTM Data", m_PathService.GetProjectDirectory().string());
+            }
+
+            ImGui::End();
+        }
     }
 
     void TervisMainSystem::Shutdown()
