@@ -3,19 +3,24 @@
 
 namespace tervis
 {
-    class TervisMainSystem : public gce::ISystem
+    class SRTMDataLoaderSystem : public gce::ISystem
     {
         public:
-            TervisMainSystem(gce::Services& services);
-            ~TervisMainSystem() override;
+            SRTMDataLoaderSystem(gce::Services& services);
+            ~SRTMDataLoaderSystem() override;
 
             void Initialize() override;
             void Update() override;
             void Shutdown() override;
 
         private:
+            void DrawSRTMDataFolderPathText();
+            void SelectSRTMDataFolderPath();
+
             gce::LoggerService& m_LoggerService;
             gce::PathService& m_PathService;
             gce::DialogService& m_DialogService;
+
+            std::filesystem::path m_SRTMDataFolderPath;
     };
 }  // namespace tervis

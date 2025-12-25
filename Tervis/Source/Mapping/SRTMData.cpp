@@ -2,6 +2,8 @@
 
 #include <tiffio.h>
 
+#include <Core/gceTextFile.h>
+
 namespace tervis
 {
     SRTMData::SRTMData()
