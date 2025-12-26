@@ -4,11 +4,11 @@
 
 namespace tervis
 {
-    class Services
+    class ClientServices
     {
         public:
-            Services();
-            ~Services();
+            ClientServices();
+            ~ClientServices();
 
             void Initialize();
             void Shutdown();

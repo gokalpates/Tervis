@@ -1,7 +1,7 @@
 #include <Core/gceEntryPoint.h>
 
-#include "Service/Services.h"
 #include "Rendering/TervisRenderer.h"
+#include "Service/ClientServices.h"
 #include "System/SRTMDataLoaderSystem.h"
 
 namespace tervis
@@ -9,25 +9,25 @@ namespace tervis
     class Tervis : public gce::Application
     {
         public:
-            Tervis(gce::Services& services) : gce::Application(services)
+            Tervis(gce::Services& engineServices) : gce::Application(engineServices)
             {
-                m_Services.Initialize();
+                m_ClientServices.Initialize();
 
-                SetRenderer(std::make_unique<TervisRenderer>(services));
-                AddSystem(std::make_unique<SRTMDataLoaderSystem>(services));
+                SetRenderer(std::make_unique<TervisRenderer>(engineServices));
+                AddSystem(std::make_unique<SRTMDataLoaderSystem>(engineServices));
             }
 
             ~Tervis() override
             {
-                m_Services.Shutdown();
+                m_ClientServices.Shutdown();
             }
 
         private:
-            Services m_Services;
+            ClientServices m_ClientServices;
     };
 }  // namespace tervis
 
-std::unique_ptr<gce::Application> CreateClientApplication(gce::Services& services)
+std::unique_ptr<gce::Application> CreateClientApplication(gce::Services& engineServices)
 {
-    return std::make_unique<tervis::Tervis>(services);
+    return std::make_unique<tervis::Tervis>(engineServices);
 }

@@ -1,8 +1,6 @@
 #include <Core/gceISystem.h>
 #include <Core/gceServices.h>
 
-#include "Service/Services.h"
-
 namespace tervis
 {
     class SRTMDataLoaderSystem : public gce::ISystem

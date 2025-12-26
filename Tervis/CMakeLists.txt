@@ -5,15 +5,19 @@ add_executable(Tervis
  "Include/Common/WGS84Point.h"
  "Include/Common/SRTMData.h"
  "Include/Rendering/TervisRenderer.h"
+ "Include/Service/ClientServices.h"
+ "Include/Service/SRTMDataService.h"
  "Include/System/SRTMDataLoaderSystem.h"
 
  "Source/Common/SRTMData.cpp"
  "Source/Rendering/TervisRenderer.cpp"
+ "Source/Service/ClientServices.cpp"
+ "Source/Service/SRTMDataService.cpp"
  "Source/System/SRTMDataLoaderSystem.cpp"
 
  "Source/Tervis.cpp"
 
- "Include/Service/SRTMDataService.h" "Include/Service/Services.h" "Source/Service/SRTMDataService.cpp" "Source/Service/Services.cpp")
+)
 
 target_include_directories (Tervis PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
 
