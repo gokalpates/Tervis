@@ -1,6 +1,8 @@
 #include <Core/gceISystem.h>
 #include <Core/gceServices.h>
 
+#include "Common/SRTMData.h"
+
 namespace tervis
 {
     class SRTMDataLoaderSystem : public gce::ISystem
@@ -18,5 +20,7 @@ namespace tervis
 
             gce::LoggerService& m_LoggerService;
             gce::PathService& m_PathService;
+
+            SRTMData m_SRTMData;
     };
 }  // namespace tervis

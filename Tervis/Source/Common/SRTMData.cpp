@@ -1,5 +1,7 @@
 #include "Common/SRTMData.h"
 
+#include <tiffio.h>
+
 namespace tervis
 {
     SRTMData::SRTMData()
@@ -10,14 +12,14 @@ namespace tervis
     {
     }
 
-    bool SRTMData::LoadSRTMDataFromDisk(const std::filesystem::path& folderPath, const std::filesystem::path& fileName)
+    bool SRTMData::LoadSRTMDataFromDisk(const std::filesystem::path& filePath)
     {
-        if (!LoadWorldData(folderPath))
+        if (!LoadWorldData(filePath))
         {
             return false;
         }
 
-        if (!LoadTiffData(folderPath))
+        if (!LoadTifData(filePath))
         {
             return false;
         }
@@ -25,13 +27,17 @@ namespace tervis
         return true;
     }
 
-    bool SRTMData::LoadWorldData(const std::filesystem::path& folderPath)
+    bool SRTMData::LoadWorldData(const std::filesystem::path& filePath)
     {
+        auto worldDataPath = filePath / ".tfw";
+
         return true;
     }
 
-    bool SRTMData::LoadTiffData(const std::filesystem::path& folderPath)
+    bool SRTMData::LoadTifData(const std::filesystem::path& filePath)
     {
+        auto tifImagePath = filePath / ".tif";
+
         return true;
     }
 

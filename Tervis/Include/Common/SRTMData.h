@@ -10,10 +10,10 @@ namespace tervis
             SRTMData();
             ~SRTMData();
 
-            bool LoadSRTMDataFromDisk(const std::filesystem::path& folderPath, const std::filesystem::path& fileName);
+            bool LoadSRTMDataFromDisk(const std::filesystem::path& filePath);
 
         private:
-            bool LoadWorldData(const std::filesystem::path& folderPath);
-            bool LoadTiffData(const std::filesystem::path& folderPath);
+            bool LoadWorldData(const std::filesystem::path& filePath);
+            bool LoadTifData(const std::filesystem::path& filePath);
     };
 }  // namespace tervis

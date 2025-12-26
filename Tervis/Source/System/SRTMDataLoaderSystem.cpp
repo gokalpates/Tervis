@@ -41,9 +41,13 @@ namespace tervis
             auto entryPath = entry.path();
             auto extension = entryPath.extension();
 
-            if (extension == ".tif" || extension == ".tiff")
+            entryPath.replace_extension();
+
+            if (extension == ".tif")
             {
-                m_LoggerService.Info("Loading {}.", entryPath.string());
+                m_SRTMData.LoadSRTMDataFromDisk(entryPath);
+
+                m_LoggerService.Info("Loaded {}.", entryPath.string());
             }
         }
     }
