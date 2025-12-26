@@ -1,4 +1,4 @@
-#include "Mapping/SRTMData.h"
+#include "Common/SRTMData.h"
 
 namespace tervis
 {

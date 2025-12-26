@@ -38,11 +38,12 @@ namespace tervis
                 continue;
             }
 
-            auto extension = entry.path().extension();
+            auto entryPath = entry.path();
+            auto extension = entryPath.extension();
 
             if (extension == ".tif" || extension == ".tiff")
             {
-                m_LoggerService.Info("Loading {}.", entry.path().string());
+                m_LoggerService.Info("Loading {}.", entryPath.string());
             }
         }
     }
