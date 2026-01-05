@@ -4,16 +4,16 @@ namespace tervis
 {
     struct WGS84Point2D
     {
-            WGS84Point2D() : m_LatitudeInDegrees(0.0), m_LongitudeInDegrees(0.0)
+            WGS84Point2D() : m_LongitudeInDegrees(0.0), m_LatitudeInDegrees(0.0)
             {
             }
 
-            WGS84Point2D(double latitudeInDegrees, double longitudeInDegrees)
-                : m_LatitudeInDegrees(latitudeInDegrees), m_LongitudeInDegrees(longitudeInDegrees)
+            WGS84Point2D(double longitudeInDegrees, double latitudeInDegrees)
+                : m_LongitudeInDegrees(longitudeInDegrees), m_LatitudeInDegrees(latitudeInDegrees)
             {
             }
 
-            double m_LatitudeInDegrees;
             double m_LongitudeInDegrees;
+            double m_LatitudeInDegrees;
     };
 }  // namespace tervis
