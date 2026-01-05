@@ -19,7 +19,9 @@ namespace tervis
             uint32_t GetImageHeight() const;
 
             bool IsInsideImageBounds(uint32_t x, uint32_t y) const;
+
             int16_t SampleImageData(uint32_t x, uint32_t y) const;
+            double SampleWGS84(const WGS84Point2D& point) const;
 
             WGS84Point2D GetTopLeftCorner() const;
             WGS84Point2D GetBottomRightCorner() const;

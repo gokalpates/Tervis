@@ -3,6 +3,7 @@
 #include <sstream>
 
 #include <tiffio.h>
+#include <glm/glm.hpp>
 
 #include <Core/gceTextFile.h>
 
@@ -11,11 +12,7 @@ namespace tervis
     SRTMData::SRTMData() : m_ImageWidth(0u), m_ImageHeight(0u)
     {
     }
-
-    SRTMData::~SRTMData()
-    {
-    }
-
+    
     const WorldFileData& SRTMData::GetWorldFileData() const
     {
         return m_WorldFileData;
@@ -39,6 +36,37 @@ namespace tervis
     int16_t SRTMData::SampleImageData(uint32_t x, uint32_t y) const
     {
         return m_ImageData[y * m_ImageWidth + x];
+    }
+
+    double SRTMData::SampleWGS84(const WGS84Point2D& point) const
+    {
+        double pixelDistanceX = (point.m_LongitudeInDegrees - m_WorldFileData.TopLeftCenter.m_LongitudeInDegrees) /
+                                m_WorldFileData.PixelSizeXInDegrees;
+        double pixelDistanceY = (point.m_LatitudeInDegrees - m_WorldFileData.TopLeftCenter.m_LatitudeInDegrees) /
+                                m_WorldFileData.PixelSizeYInDegrees;
+
+        int32_t x0 = static_cast<int32_t>(glm::floor(pixelDistanceX));
+        int32_t y0 = static_cast<int32_t>(glm::floor(pixelDistanceY));
+        int32_t x1 = x0 + 1;
+        int32_t y1 = y0 + 1;
+
+        x0 = glm::clamp(x0, 0, static_cast<int32_t>(m_ImageWidth) - 1);
+        y0 = glm::clamp(y0, 0, static_cast<int32_t>(m_ImageHeight) - 1);
+        x1 = glm::clamp(x1, 0, static_cast<int32_t>(m_ImageWidth) - 1);
+        y1 = glm::clamp(y1, 0, static_cast<int32_t>(m_ImageHeight) - 1);
+
+        double fx = pixelDistanceX - static_cast<double>(x0);
+        double fy = pixelDistanceY - static_cast<double>(y0);
+
+        double h00 = static_cast<double>(SampleImageData(x0, y0));
+        double h10 = static_cast<double>(SampleImageData(x1, y0));
+        double h01 = static_cast<double>(SampleImageData(x0, y1));
+        double h11 = static_cast<double>(SampleImageData(x1, y1));
+
+        double h0 = h00 * (1.0 - fx) + h10 * fx;
+        double h1 = h01 * (1.0 - fx) + h11 * fx;
+
+        return h0 * (1.0 - fy) + h1 * fy;
     }
 
     WGS84Point2D SRTMData::GetTopLeftCorner() const
