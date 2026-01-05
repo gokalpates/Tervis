@@ -18,8 +18,6 @@ namespace tervis
 
         LoadSRTMData(srtmDataFolderPath);
 
-        auto topLeft = m_SRTMData.GetTopLeftCorner();
-
         m_LoggerService.Info("SRTM data loading complete.");
     }
 
