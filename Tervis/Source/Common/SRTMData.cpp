@@ -29,14 +29,16 @@ namespace tervis
 
     bool SRTMData::LoadWorldData(const std::filesystem::path& filePath)
     {
-        auto worldDataPath = filePath / ".tfw";
+        auto worldDataPath = filePath;
+        worldDataPath.replace_extension(".tfw");
 
         return true;
     }
 
     bool SRTMData::LoadTifData(const std::filesystem::path& filePath)
     {
-        auto tifImagePath = filePath / ".tif";
+        auto tifImagePath = filePath;
+        tifImagePath.replace_extension(".tif");
 
         return true;
     }

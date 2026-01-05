@@ -4,6 +4,7 @@ add_executable(Tervis
 
  "Include/Common/WGS84Point.h"
  "Include/Common/SRTMData.h"
+ "Include/Common/WorldFileData.h"
  "Include/Rendering/TervisRenderer.h"
  "Include/Service/ClientServices.h"
  "Include/Service/SRTMDataService.h"
