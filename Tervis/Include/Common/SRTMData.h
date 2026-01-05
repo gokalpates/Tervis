@@ -16,6 +16,8 @@ namespace tervis
             const WorldFileData& GetWorldFileData() const;
             uint32_t GetImageWidth() const;
             uint32_t GetImageHeight() const;
+
+            bool IsWithinBounds(uint32_t x, uint32_t y) const;
             int16_t SampleHeight(uint32_t x, uint32_t y) const;
 
             bool LoadSRTMDataFromDisk(const std::filesystem::path& filePath);

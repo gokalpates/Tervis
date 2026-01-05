@@ -31,6 +31,11 @@ namespace tervis
         return m_ImageHeight;
     }
 
+    bool SRTMData::IsWithinBounds(uint32_t x, uint32_t y) const
+    {
+        return x < m_ImageWidth && y < m_ImageHeight;
+    }
+
     int16_t SRTMData::SampleHeight(uint32_t x, uint32_t y) const
     {
         return m_HeightData[y * m_ImageWidth + x];
