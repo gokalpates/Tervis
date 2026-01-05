@@ -26,7 +26,7 @@ namespace tervis
         return m_ImageWidth;
     }
 
-    uint32 SRTMData::GetImageHeight() const
+    uint32_t SRTMData::GetImageHeight() const
     {
         return m_ImageHeight;
     }
