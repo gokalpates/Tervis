@@ -1,17 +1,17 @@
 namespace tervis
 {
-    struct WGS84Point
+    struct WGS84Point3D
     {
-            WGS84Point() : m_LatitudeInDegrees(0.0), m_LongitudeInDegrees(0.0), m_HeightInMeters(0.0)
+            WGS84Point3D() : m_LatitudeInDegrees(0.0), m_LongitudeInDegrees(0.0), m_HeightInMeters(0.0)
             {
             }
 
-            WGS84Point(double latitudeInDegrees, double longitudeInDegrees)
+            WGS84Point3D(double latitudeInDegrees, double longitudeInDegrees)
                 : m_LatitudeInDegrees(latitudeInDegrees), m_LongitudeInDegrees(longitudeInDegrees), m_HeightInMeters(0.0)
             {
             }
 
-            WGS84Point(double latitudeInDegrees, double longitudeInDegrees, double heightInMeters)
+            WGS84Point3D(double latitudeInDegrees, double longitudeInDegrees, double heightInMeters)
                 : m_LatitudeInDegrees(latitudeInDegrees),
                   m_LongitudeInDegrees(longitudeInDegrees),
                   m_HeightInMeters(heightInMeters)

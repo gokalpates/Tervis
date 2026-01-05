@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "Common/WorldFileData.h"
+#include "Common/WGS84Point2D.h"
 
 namespace tervis
 {
@@ -11,14 +12,17 @@ namespace tervis
     {
         public:
             SRTMData();
-            ~SRTMData();
+            ~SRTMData() = default;
 
             const WorldFileData& GetWorldFileData() const;
             uint32_t GetImageWidth() const;
             uint32_t GetImageHeight() const;
 
-            bool IsWithinBounds(uint32_t x, uint32_t y) const;
-            int16_t SampleHeight(uint32_t x, uint32_t y) const;
+            bool IsInsideImageBounds(uint32_t x, uint32_t y) const;
+            int16_t SampleImageData(uint32_t x, uint32_t y) const;
+
+            WGS84Point2D GetTopLeftCorner() const;
+            WGS84Point2D GetBottomRightCorner() const;
 
             bool LoadSRTMDataFromDisk(const std::filesystem::path& filePath);
 
@@ -29,6 +33,6 @@ namespace tervis
             WorldFileData m_WorldFileData;
             uint32_t m_ImageWidth;
             uint32_t m_ImageHeight;
-            std::vector<int16_t> m_HeightData;
+            std::vector<int16_t> m_ImageData;
     };
 }  // namespace tervis

@@ -31,14 +31,40 @@ namespace tervis
         return m_ImageHeight;
     }
 
-    bool SRTMData::IsWithinBounds(uint32_t x, uint32_t y) const
+    bool SRTMData::IsInsideImageBounds(uint32_t x, uint32_t y) const
     {
         return x < m_ImageWidth && y < m_ImageHeight;
     }
 
-    int16_t SRTMData::SampleHeight(uint32_t x, uint32_t y) const
+    int16_t SRTMData::SampleImageData(uint32_t x, uint32_t y) const
     {
-        return m_HeightData[y * m_ImageWidth + x];
+        return m_ImageData[y * m_ImageWidth + x];
+    }
+
+    WGS84Point2D SRTMData::GetTopLeftCorner() const
+    {
+        WGS84Point2D topLeftCorner;
+
+        topLeftCorner.m_LongitudeInDegrees =
+            m_WorldFileData.TopLeftCenter.m_LongitudeInDegrees - m_WorldFileData.PixelSizeXInDegrees * 0.5;
+        topLeftCorner.m_LatitudeInDegrees =
+            m_WorldFileData.TopLeftCenter.m_LatitudeInDegrees - m_WorldFileData.PixelSizeYInDegrees * 0.5;
+
+        return topLeftCorner;
+    }
+
+    WGS84Point2D SRTMData::GetBottomRightCorner() const
+    {
+        WGS84Point2D bottomRightCorner;
+
+        bottomRightCorner.m_LongitudeInDegrees =
+            m_WorldFileData.TopLeftCenter.m_LongitudeInDegrees +
+            (static_cast<double>(m_ImageWidth) - 0.5) * m_WorldFileData.PixelSizeXInDegrees;
+        bottomRightCorner.m_LatitudeInDegrees =
+            m_WorldFileData.TopLeftCenter.m_LatitudeInDegrees +
+            (static_cast<double>(m_ImageHeight) - 0.5) * m_WorldFileData.PixelSizeYInDegrees;
+
+        return bottomRightCorner;
     }
 
     bool SRTMData::LoadSRTMDataFromDisk(const std::filesystem::path& filePath)
@@ -76,17 +102,17 @@ namespace tervis
         std::string line;
 
         std::getline(stream, line);
-        m_WorldFileData.PixelSizeX = std::stod(line);
+        m_WorldFileData.PixelSizeXInDegrees = std::stod(line);
         std::getline(stream, line);
         m_WorldFileData.RotationX = std::stod(line);
         std::getline(stream, line);
         m_WorldFileData.RotationY = std::stod(line);
         std::getline(stream, line);
-        m_WorldFileData.PixelSizeY = std::stod(line);
+        m_WorldFileData.PixelSizeYInDegrees = std::stod(line);
         std::getline(stream, line);
-        m_WorldFileData.TopLeftCenterX = std::stod(line);
+        m_WorldFileData.TopLeftCenter.m_LongitudeInDegrees = std::stod(line);
         std::getline(stream, line);
-        m_WorldFileData.TopLeftCenterY = std::stod(line);
+        m_WorldFileData.TopLeftCenter.m_LatitudeInDegrees = std::stod(line);
 
         return true;
     }
@@ -103,14 +129,12 @@ namespace tervis
         }
 
         uint16_t bitsPerSample = 0u;
-        uint16_t samplesPerPixel = 0u;
         uint16_t orientation = 0u;
         uint16_t sampleFormat = 0u;
 
         TIFFGetField(handle, TIFFTAG_IMAGEWIDTH, &m_ImageWidth);
         TIFFGetField(handle, TIFFTAG_IMAGELENGTH, &m_ImageHeight);
         TIFFGetField(handle, TIFFTAG_BITSPERSAMPLE, &bitsPerSample);
-        TIFFGetField(handle, TIFFTAG_SAMPLESPERPIXEL, &samplesPerPixel);
         TIFFGetField(handle, TIFFTAG_ORIENTATION, &orientation);
         TIFFGetField(handle, TIFFTAG_SAMPLEFORMAT, &sampleFormat);
 
@@ -120,12 +144,12 @@ namespace tervis
             return false;
         }
 
-        m_HeightData.resize(m_ImageWidth * m_ImageHeight);
+        m_ImageData.resize(m_ImageWidth * m_ImageHeight);
 
         for (uint32_t row = 0; row < m_ImageHeight; row++)
         {
             uint32_t y = (orientation == ORIENTATION_TOPLEFT) ? row : (m_ImageHeight - row - 1u);
-            TIFFReadScanline(handle, &m_HeightData[m_ImageWidth * row], y);
+            TIFFReadScanline(handle, &m_ImageData[m_ImageWidth * row], y);
         }
 
         TIFFClose(handle);

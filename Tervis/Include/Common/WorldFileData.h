@@ -1,16 +1,17 @@
 #pragma once
 
+#include "WGS84Point2D.h"
+
 namespace tervis
 {
     struct WorldFileData
     {
-            WorldFileData()
-                : PixelSizeX(0.0), RotationX(0.0), RotationY(0.0), PixelSizeY(0.0), TopLeftCenterX(0.0), TopLeftCenterY(0.0)
+            WorldFileData() : PixelSizeXInDegrees(0.0), RotationX(0.0), RotationY(0.0), PixelSizeYInDegrees(0.0)
             {
             }
 
             // A: pixel size in X direction (map units per pixel)
-            double PixelSizeX;
+            double PixelSizeXInDegrees;
 
             // B: rotation term (row rotation / X skew)
             double RotationX;
@@ -19,12 +20,10 @@ namespace tervis
             double RotationY;
 
             // E: pixel size in Y direction (usually negative for north-up)
-            double PixelSizeY;
+            double PixelSizeYInDegrees;
 
             // C: X coordinate of the center of the top-left pixel
-            double TopLeftCenterX;
-
             // F: Y coordinate of the center of the top-left pixel
-            double TopLeftCenterY;
+            WGS84Point2D TopLeftCenter;
     };
 }  // namespace tervis
