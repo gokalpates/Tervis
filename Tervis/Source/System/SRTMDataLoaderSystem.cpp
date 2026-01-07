@@ -3,7 +3,9 @@
 namespace tervis
 {
     SRTMDataLoaderSystem::SRTMDataLoaderSystem(gce::Services& services)
-        : m_LoggerService(services.GetLoggerService()), m_PathService(services.GetPathService())
+        : m_LoggerService(services.GetLoggerService()),
+          m_PathService(services.GetPathService()),
+          m_ResourceManagerService(services.GetResourceManagerService())
     {
     }
 
@@ -19,6 +21,8 @@ namespace tervis
         LoadSRTMData(srtmDataFolderPath);
 
         m_LoggerService.Info("SRTM data loading complete.");
+
+        CreateQuadGpuMesh();
     }
 
     void SRTMDataLoaderSystem::Update()
@@ -50,5 +54,27 @@ namespace tervis
                 m_LoggerService.Info("Loaded {}.", entryPath.string());
             }
         }
+    }
+
+    void SRTMDataLoaderSystem::CreateQuadGpuMesh()
+    {
+        gce::Resource<gce::CpuMesh> quadMesh;
+
+        std::vector<float> vertices = {
+            // position          // normal           // uv
+            -0.5f, 0.5f,  0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,  // top-left
+            0.5f,  0.5f,  0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f,  // top-right
+            0.5f,  -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f,  // bottom-right
+            -0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f   // bottom-left
+
+        };
+
+        std::vector<uint32_t> indices = {0, 2, 1, 2, 0, 3};
+
+        quadMesh->SetVertices(vertices);
+        quadMesh->SetIndices(indices);
+        quadMesh->SetVertexStrideInBytes(8 * sizeof(float));
+
+        m_ResourceManagerService.CreateGpuMesh("QuadMesh", quadMesh);
     }
 }  // namespace tervis
