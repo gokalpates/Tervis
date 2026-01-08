@@ -9,33 +9,33 @@
 
 namespace tervis
 {
-    SRTMData::SRTMData() : m_ImageWidth(0u), m_ImageHeight(0u)
+    SRTMData::SRTMData() : m_Size(0u)
     {
     }
-    
+
     const WorldFileData& SRTMData::GetWorldFileData() const
     {
         return m_WorldFileData;
     }
 
-    uint32_t SRTMData::GetImageWidth() const
+    glm::uvec2 SRTMData::GetSize() const
     {
-        return m_ImageWidth;
+        return m_Size;
     }
 
-    uint32_t SRTMData::GetImageHeight() const
+    const std::vector<int16_t>& SRTMData::GetData() const
     {
-        return m_ImageHeight;
+        return m_Data;
     }
 
     bool SRTMData::IsInsideImageBounds(uint32_t x, uint32_t y) const
     {
-        return x < m_ImageWidth && y < m_ImageHeight;
+        return x < m_Size.x && y < m_Size.y;
     }
 
     int16_t SRTMData::SampleImageData(uint32_t x, uint32_t y) const
     {
-        return m_ImageData[y * m_ImageWidth + x];
+        return m_Data[y * m_Size.x + x];
     }
 
     double SRTMData::SampleWGS84(const WGS84Point2D& point) const
@@ -50,10 +50,10 @@ namespace tervis
         int32_t x1 = x0 + 1;
         int32_t y1 = y0 + 1;
 
-        x0 = glm::clamp(x0, 0, static_cast<int32_t>(m_ImageWidth) - 1);
-        y0 = glm::clamp(y0, 0, static_cast<int32_t>(m_ImageHeight) - 1);
-        x1 = glm::clamp(x1, 0, static_cast<int32_t>(m_ImageWidth) - 1);
-        y1 = glm::clamp(y1, 0, static_cast<int32_t>(m_ImageHeight) - 1);
+        x0 = glm::clamp(x0, 0, static_cast<int32_t>(m_Size.x) - 1);
+        y0 = glm::clamp(y0, 0, static_cast<int32_t>(m_Size.y) - 1);
+        x1 = glm::clamp(x1, 0, static_cast<int32_t>(m_Size.x) - 1);
+        y1 = glm::clamp(y1, 0, static_cast<int32_t>(m_Size.y) - 1);
 
         double fx = pixelDistanceX - static_cast<double>(x0);
         double fy = pixelDistanceY - static_cast<double>(y0);
@@ -85,12 +85,10 @@ namespace tervis
     {
         WGS84Point2D bottomRightCorner;
 
-        bottomRightCorner.m_LongitudeInDegrees =
-            m_WorldFileData.TopLeftCenter.m_LongitudeInDegrees +
-            (static_cast<double>(m_ImageWidth) - 0.5) * m_WorldFileData.PixelSizeXInDegrees;
-        bottomRightCorner.m_LatitudeInDegrees =
-            m_WorldFileData.TopLeftCenter.m_LatitudeInDegrees +
-            (static_cast<double>(m_ImageHeight) - 0.5) * m_WorldFileData.PixelSizeYInDegrees;
+        bottomRightCorner.m_LongitudeInDegrees = m_WorldFileData.TopLeftCenter.m_LongitudeInDegrees +
+                                                 (static_cast<double>(m_Size.x) - 0.5) * m_WorldFileData.PixelSizeXInDegrees;
+        bottomRightCorner.m_LatitudeInDegrees = m_WorldFileData.TopLeftCenter.m_LatitudeInDegrees +
+                                                (static_cast<double>(m_Size.y) - 0.5) * m_WorldFileData.PixelSizeYInDegrees;
 
         return bottomRightCorner;
     }
@@ -157,11 +155,11 @@ namespace tervis
         }
 
         uint16_t bitsPerSample = 0u;
-        uint16_t orientation = 0u;
-        uint16_t sampleFormat = 0u;
+        uint16_t orientation = ORIENTATION_TOPLEFT;
+        uint16_t sampleFormat = SAMPLEFORMAT_INT;
 
-        TIFFGetField(handle, TIFFTAG_IMAGEWIDTH, &m_ImageWidth);
-        TIFFGetField(handle, TIFFTAG_IMAGELENGTH, &m_ImageHeight);
+        TIFFGetField(handle, TIFFTAG_IMAGEWIDTH, &m_Size.x);
+        TIFFGetField(handle, TIFFTAG_IMAGELENGTH, &m_Size.y);
         TIFFGetField(handle, TIFFTAG_BITSPERSAMPLE, &bitsPerSample);
         TIFFGetField(handle, TIFFTAG_ORIENTATION, &orientation);
         TIFFGetField(handle, TIFFTAG_SAMPLEFORMAT, &sampleFormat);
@@ -172,12 +170,12 @@ namespace tervis
             return false;
         }
 
-        m_ImageData.resize(m_ImageWidth * m_ImageHeight);
+        m_Data.resize(m_Size.x * m_Size.y);
 
-        for (uint32_t row = 0; row < m_ImageHeight; row++)
+        for (uint32_t row = 0; row < m_Size.x; row++)
         {
-            uint32_t y = (orientation == ORIENTATION_TOPLEFT) ? row : (m_ImageHeight - row - 1u);
-            TIFFReadScanline(handle, &m_ImageData[m_ImageWidth * row], y);
+            uint32_t y = (orientation == ORIENTATION_TOPLEFT) ? row : (m_Size.y - row - 1u);
+            TIFFReadScanline(handle, &m_Data[m_Size.x * row], y);
         }
 
         TIFFClose(handle);

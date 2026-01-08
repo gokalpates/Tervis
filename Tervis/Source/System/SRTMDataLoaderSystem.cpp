@@ -1,11 +1,14 @@
 #include "System/SRTMDataLoaderSystem.h"
 
+#include "Core/gceMaterialKeys.h"
+
 namespace tervis
 {
     SRTMDataLoaderSystem::SRTMDataLoaderSystem(gce::Services& services)
         : m_LoggerService(services.GetLoggerService()),
           m_PathService(services.GetPathService()),
-          m_ResourceManagerService(services.GetResourceManagerService())
+          m_ResourceManagerService(services.GetResourceManagerService()),
+          m_GraphicsService(services.GetGraphicsService())
     {
     }
 
@@ -23,6 +26,7 @@ namespace tervis
         m_LoggerService.Info("SRTM data loading complete.");
 
         CreateQuadGpuMesh();
+        CreateSRTMTexture();
     }
 
     void SRTMDataLoaderSystem::Update()
@@ -58,8 +62,6 @@ namespace tervis
 
     void SRTMDataLoaderSystem::CreateQuadGpuMesh()
     {
-        gce::Resource<gce::CpuMesh> quadMesh;
-
         std::vector<float> vertices = {
             // position          // normal           // uv
             -0.5f, 0.5f,  0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,  // top-left
@@ -71,10 +73,27 @@ namespace tervis
 
         std::vector<uint32_t> indices = {0, 2, 1, 2, 0, 3};
 
+        gce::Resource<gce::CpuMesh> quadMesh;
         quadMesh->SetVertices(vertices);
         quadMesh->SetIndices(indices);
         quadMesh->SetVertexStrideInBytes(8 * sizeof(float));
 
         m_ResourceManagerService.CreateGpuMesh("QuadMesh", quadMesh);
+    }
+
+    void SRTMDataLoaderSystem::CreateSRTMTexture()
+    {
+        gce::Resource<gce::CpuImage> image;
+        image->Create(m_SRTMData.GetSize(), gce::PixelFormat::R16_Snorm);
+        image->SetData(m_SRTMData.GetData());
+
+        constexpr auto kMaterialName = "SRTMMaterial";
+        constexpr auto kSrtmTextureName = "SRTMTexture";
+
+        auto& gpuImage = m_ResourceManagerService.CreateGpuImage(kSrtmTextureName, image, false);
+        m_GraphicsService.UpdateImageBindlessDescriptorSet(*gpuImage);
+
+        auto& material = m_ResourceManagerService.CreateMaterial(kMaterialName);
+        material->SetTexture(gce::MaterialKeys::BaseColorMap, kSrtmTextureName);
     }
 }  // namespace tervis

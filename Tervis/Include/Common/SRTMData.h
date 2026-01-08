@@ -3,6 +3,8 @@
 #include <filesystem>
 #include <vector>
 
+#include <glm/glm.hpp>
+
 #include "Common/WorldFileData.h"
 #include "Common/WGS84Point2D.h"
 
@@ -15,8 +17,8 @@ namespace tervis
             ~SRTMData() = default;
 
             const WorldFileData& GetWorldFileData() const;
-            uint32_t GetImageWidth() const;
-            uint32_t GetImageHeight() const;
+            glm::uvec2 GetSize() const;
+            const std::vector<int16_t>& GetData() const;
 
             bool IsInsideImageBounds(uint32_t x, uint32_t y) const;
 
@@ -33,8 +35,7 @@ namespace tervis
             bool LoadTifImage(const std::filesystem::path& filePath);
 
             WorldFileData m_WorldFileData;
-            uint32_t m_ImageWidth;
-            uint32_t m_ImageHeight;
-            std::vector<int16_t> m_ImageData;
+            glm::uvec2 m_Size;
+            std::vector<int16_t> m_Data;
     };
 }  // namespace tervis

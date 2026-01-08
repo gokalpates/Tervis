@@ -18,10 +18,12 @@ namespace tervis
         private:
             void LoadSRTMData(const std::filesystem::path& folderPath);
             void CreateQuadGpuMesh();
+            void CreateSRTMTexture();
 
             gce::LoggerService& m_LoggerService;
             gce::PathService& m_PathService;
             gce::ResourceManagerService& m_ResourceManagerService;
+            gce::GraphicsService& m_GraphicsService;
 
             SRTMData m_SRTMData;
     };
