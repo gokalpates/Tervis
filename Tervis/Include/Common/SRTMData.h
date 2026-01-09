@@ -38,7 +38,6 @@ namespace tervis
             std::optional<WGS84Point3D> SampleNearest(const WGS84Point2D& point) const;
             std::optional<WGS84Point3D> SampleLinear(const WGS84Point2D& point) const;
 
-
             WorldFileData m_WorldFileData;
             glm::uvec2 m_Size;
             std::vector<int16_t> m_Data;
