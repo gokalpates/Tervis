@@ -2,6 +2,7 @@ cmake_minimum_required (VERSION 3.20)
 
 add_executable(Tervis 
 
+ "Include/Common/CoordinateConverter.h"
  "Include/Common/WebMercatorPoint2D.h"
  "Include/Common/WebMercatorPoint3D.h"
  "Include/Common/WGS84Point2D.h"
@@ -20,7 +21,6 @@ add_executable(Tervis
  "Source/System/SRTMDataLoaderSystem.cpp"
 
  "Source/Tervis.cpp"
-
 )
 
 target_include_directories (Tervis PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
