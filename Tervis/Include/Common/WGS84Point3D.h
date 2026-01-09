@@ -1,3 +1,5 @@
+#pragma once
+
 namespace tervis
 {
     struct WGS84Point3D

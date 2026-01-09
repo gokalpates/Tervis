@@ -2,6 +2,8 @@
 
 #include <cmath>
 
+#include <glm/glm.hpp>
+
 #include "Common/WebMercatorPoint2D.h"
 #include "Common/WebMercatorPoint3D.h"
 #include "Common/WGS84Point2D.h"
@@ -58,6 +60,11 @@ namespace tervis
                 (2.0 * std::atan(std::exp(webMercator.m_YInMeters / EarthRadius)) - Pi / 2.0) * 180.0 / Pi;
 
             return WGS84Point3D(longitudeInDegrees, latitudeInDegrees, webMercator.m_HeightInMeters);
+        }
+
+        inline glm::dvec3 ToGL(const WebMercatorPoint3D& webMercator)
+        {
+            return glm::dvec3(webMercator.m_XInMeters, webMercator.m_HeightInMeters, webMercator.m_YInMeters);
         }
     }  // namespace coordinateConverter
 }  // namespace tervis
