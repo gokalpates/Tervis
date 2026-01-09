@@ -64,7 +64,7 @@ namespace tervis
 
         inline glm::dvec3 ToGL(const WebMercatorPoint3D& webMercator)
         {
-            return glm::dvec3(webMercator.m_XInMeters, webMercator.m_HeightInMeters, webMercator.m_YInMeters);
+            return glm::dvec3(webMercator.m_XInMeters, webMercator.m_HeightInMeters, -webMercator.m_YInMeters);
         }
     }  // namespace coordinateConverter
 }  // namespace tervis

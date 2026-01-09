@@ -35,7 +35,7 @@ namespace tervis
         for (auto& debugTerrainVertex : m_DebugTerrainMesh)
         {
             glm::vec3 drawPosition = debugTerrainVertex - cameraPosition;
-            Im3d::DrawSphere(Im3d::Vec3(drawPosition.x, drawPosition.y, drawPosition.z), 10.f, Im3d::Color_Red);
+            Im3d::DrawPoint(Im3d::Vec3(drawPosition.x, drawPosition.y, drawPosition.z), 10.f, Im3d::Color_Red);
         }
     }
 
