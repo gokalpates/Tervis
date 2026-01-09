@@ -60,7 +60,7 @@ namespace tervis
         auto topLeftGL = coordinateConverter::ToGL({topLeftWebMercator.m_XInMeters, topLeftWebMercator.m_YInMeters, 0.0});
         m_LoggerService.Info("Go to: {} | {} | {}", topLeftGL.x, topLeftGL.y, topLeftGL.z);
 
-        glm::uvec2 sampleCount(100u, 100u);
+        glm::uvec2 sampleCount(1000u, 1000u);
         auto deltaWGS84Longitude = (bottomRightWGS84.m_LongitudeInDegrees - topLeftWGS84.m_LongitudeInDegrees) / sampleCount.x;
         auto deltaWGS84Latitude = (bottomRightWGS84.m_LatitudeInDegrees - topLeftWGS84.m_LatitudeInDegrees) / sampleCount.y;
 
