@@ -18,15 +18,9 @@ namespace tervis
 
     void SRTMDataLoaderSystem::Initialize()
     {
-        auto srtmDataFolderPath = m_PathService.GetProjectDirectory() / "ClientAsset/SRTM";
-        m_LoggerService.Info("Loading SRTM data from {}.", srtmDataFolderPath.string());
-
-        LoadSRTMData(srtmDataFolderPath);
-
-        m_LoggerService.Info("SRTM data loading complete.");
-
-        CreateQuadGpuMesh();
-        CreateSRTMTexture();
+        LoadSRTMData();
+        CreateQuadMesh();
+        CreateSRTMMaterial();
     }
 
     void SRTMDataLoaderSystem::Update()
@@ -37,63 +31,47 @@ namespace tervis
     {
     }
 
-    void SRTMDataLoaderSystem::LoadSRTMData(const std::filesystem::path& folderPath)
+    void SRTMDataLoaderSystem::LoadSRTMData()
     {
-        for (const auto& entry : std::filesystem::directory_iterator(folderPath))
+        if (!m_SRTMData.LoadSRTMDataFromDisk(m_PathService.GetProjectDirectory() / "ClientAsset/SRTM/srtm_42_05"))
         {
-            if (!entry.is_regular_file())
-            {
-                continue;
-            }
-
-            auto entryPath = entry.path();
-            auto extension = entryPath.extension();
-
-            entryPath.replace_extension();
-
-            if (extension == ".tif")
-            {
-                m_SRTMData.LoadSRTMDataFromDisk(entryPath);
-
-                m_LoggerService.Info("Loaded {}.", entryPath.string());
-            }
+            m_LoggerService.Info("Could not load SRTM data.");
         }
     }
 
-    void SRTMDataLoaderSystem::CreateQuadGpuMesh()
+    void SRTMDataLoaderSystem::CreateQuadMesh()
     {
         std::vector<float> vertices = {
-            // position          // normal           // uv
-            -0.5f, 0.5f,  0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,  // top-left
-            0.5f,  0.5f,  0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f,  // top-right
-            0.5f,  -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f,  // bottom-right
-            -0.5f, -0.5f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f   // bottom-left
-
+            -0.5f, 0.5f,  0.0f, 0.f, 0.f, 0.f, 0.f, 0.f,  // 0 top-left
+            0.5f,  0.5f,  0.0f, 0.f, 0.f, 0.f, 1.f, 0.f,  // 1 top-right
+            -0.5f, -0.5f, 0.0f, 0.f, 0.f, 0.f, 0.f, 1.f,  // 2 bottom-left
+            0.5f,  -0.5f, 0.0f, 0.f, 0.f, 0.f, 1.f, 1.f,  // 3 bottom-right
         };
 
-        std::vector<uint32_t> indices = {0, 2, 1, 2, 0, 3};
+        std::vector<uint32_t> indices = {2, 1, 0, 2, 3, 1};
 
-        gce::Resource<gce::CpuMesh> quadMesh;
-        quadMesh->SetVertices(vertices);
-        quadMesh->SetIndices(indices);
-        quadMesh->SetVertexStrideInBytes(8 * sizeof(float));
+        gce::Resource<gce::CpuMesh> srtmCpuMesh;
+        srtmCpuMesh->SetVertices(vertices);
+        srtmCpuMesh->SetIndices(indices);
+        srtmCpuMesh->SetVertexStrideInBytes(8 * sizeof(float));
 
-        m_ResourceManagerService.CreateGpuMesh("QuadMesh", quadMesh);
+        constexpr auto srtmGpuMeshName = "SRTM_GpuMesh";
+        m_ResourceManagerService.CreateGpuMesh(srtmGpuMeshName, srtmCpuMesh);
     }
 
-    void SRTMDataLoaderSystem::CreateSRTMTexture()
+    void SRTMDataLoaderSystem::CreateSRTMMaterial()
     {
-        gce::Resource<gce::CpuImage> image;
-        image->Create(m_SRTMData.GetSize(), gce::PixelFormat::R16_Snorm);
-        image->SetData(m_SRTMData.GetData());
+        gce::Resource<gce::CpuImage> srtmCpuImage;
+        srtmCpuImage->Create(m_SRTMData.GetSize(), gce::PixelFormat::R16_Unorm);
+        srtmCpuImage->SetData(m_SRTMData.GetData());
 
-        constexpr auto kMaterialName = "SRTMMaterial";
-        constexpr auto kSrtmTextureName = "SRTMTexture";
+        constexpr auto srtmGpuImageName = "SRTM_GpuImage";
+        auto& srtmGpuImage = m_ResourceManagerService.CreateGpuImage(srtmGpuImageName, srtmCpuImage, false);
+        m_GraphicsService.UpdateImageBindlessDescriptorSet(*srtmGpuImage);
 
-        auto& gpuImage = m_ResourceManagerService.CreateGpuImage(kSrtmTextureName, image, false);
-        m_GraphicsService.UpdateImageBindlessDescriptorSet(*gpuImage);
+        constexpr auto srtmMaterialName = "SRTM_Material";
+        auto& srtmMaterial = m_ResourceManagerService.CreateMaterial(srtmMaterialName);
 
-        auto& material = m_ResourceManagerService.CreateMaterial(kMaterialName);
-        material->SetTexture(gce::MaterialKeys::BaseColorMap, kSrtmTextureName);
+        srtmMaterial->SetTexture(gce::MaterialKeys::BaseColorMap, srtmGpuImageName);
     }
 }  // namespace tervis

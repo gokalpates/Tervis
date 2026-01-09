@@ -16,19 +16,11 @@ namespace tervis
             SRTMData();
             ~SRTMData() = default;
 
+            bool LoadSRTMDataFromDisk(const std::filesystem::path& filePath);
+
             const WorldFileData& GetWorldFileData() const;
             glm::uvec2 GetSize() const;
             const std::vector<int16_t>& GetData() const;
-
-            bool IsInsideImageBounds(uint32_t x, uint32_t y) const;
-
-            int16_t SampleImageData(uint32_t x, uint32_t y) const;
-            double SampleWGS84(const WGS84Point2D& point) const;
-
-            WGS84Point2D GetTopLeftCorner() const;
-            WGS84Point2D GetBottomRightCorner() const;
-
-            bool LoadSRTMDataFromDisk(const std::filesystem::path& filePath);
 
         private:
             bool LoadWorldFileData(const std::filesystem::path& filePath);

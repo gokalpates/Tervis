@@ -16,9 +16,9 @@ namespace tervis
             void Shutdown() override;
 
         private:
-            void LoadSRTMData(const std::filesystem::path& folderPath);
-            void CreateQuadGpuMesh();
-            void CreateSRTMTexture();
+            void LoadSRTMData();
+            void CreateQuadMesh();
+            void CreateSRTMMaterial();
 
             gce::LoggerService& m_LoggerService;
             gce::PathService& m_PathService;
