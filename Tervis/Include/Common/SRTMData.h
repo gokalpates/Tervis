@@ -6,7 +6,6 @@
 #include <glm/glm.hpp>
 
 #include "Common/WorldFileData.h"
-#include "Common/WGS84Point2D.h"
 
 namespace tervis
 {
