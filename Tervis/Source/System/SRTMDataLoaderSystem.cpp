@@ -63,7 +63,7 @@ namespace tervis
     {
         gce::Resource<gce::CpuImage> srtmCpuImage;
         srtmCpuImage->Create(m_SRTMData.GetSize(), gce::PixelFormat::R16_Unorm);
-        srtmCpuImage->SetData(m_SRTMData.GetData());
+        srtmCpuImage->SetData(m_SRTMData.GetHeights());
 
         constexpr auto srtmGpuImageName = "SRTM_GpuImage";
         auto& srtmGpuImage = m_ResourceManagerService.CreateGpuImage(srtmGpuImageName, srtmCpuImage, false);
