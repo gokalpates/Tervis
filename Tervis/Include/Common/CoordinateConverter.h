@@ -11,51 +11,51 @@ namespace tervis
 {
     namespace coordinateConverter
     {
-        constexpr double EARTH_RADIUS = 6378137.0;
-        constexpr double PI = 3.14159265358979323846;
-        constexpr double LATITUDE_LIMIT = 85.05112878;
+        constexpr double EarthRadius = 6378137.0;
+        constexpr double Pi = 3.14159265358979323846;
+        constexpr double LatitudeLimit = 85.05112878;
 
         inline WebMercatorPoint2D ToWebMercator(const WGS84Point2D& wgs84)
         {
             double longitudeInDegrees = wgs84.m_LongitudeInDegrees;
             double latitudeInDegrees = wgs84.m_LatitudeInDegrees;
 
-            if (latitudeInDegrees > LATITUDE_LIMIT)
-                latitudeInDegrees = LATITUDE_LIMIT;
+            if (latitudeInDegrees > LatitudeLimit)
+                latitudeInDegrees = LatitudeLimit;
 
-            if (latitudeInDegrees < -LATITUDE_LIMIT)
-                latitudeInDegrees = -LATITUDE_LIMIT;
+            if (latitudeInDegrees < -LatitudeLimit)
+                latitudeInDegrees = -LatitudeLimit;
 
-            double xInMeters = longitudeInDegrees * EARTH_RADIUS * PI / 180.0;
-            double latitudeInRadians = latitudeInDegrees * PI / 180.0;
-            double yInMeters = EARTH_RADIUS * std::log(std::tan(PI / 4.0 + latitudeInRadians / 2.0));
+            double xInMeters = longitudeInDegrees * EarthRadius * Pi / 180.0;
+            double latitudeInRadians = latitudeInDegrees * Pi / 180.0;
+            double yInMeters = EarthRadius * std::log(std::tan(Pi / 4.0 + latitudeInRadians / 2.0));
 
             return WebMercatorPoint2D(xInMeters, yInMeters);
         }
 
         inline WebMercatorPoint3D ToWebMercator(const WGS84Point3D& wgs84)
         {
-            double xInMeters = wgs84.m_LongitudeInDegrees * EARTH_RADIUS * PI / 180.0;
-            double latitudeInRadians = wgs84.m_LatitudeInDegrees * PI / 180.0;
-            double yInMeters = EARTH_RADIUS * std::log(std::tan(PI / 4.0 + latitudeInRadians / 2.0));
+            double xInMeters = wgs84.m_LongitudeInDegrees * EarthRadius * Pi / 180.0;
+            double latitudeInRadians = wgs84.m_LatitudeInDegrees * Pi / 180.0;
+            double yInMeters = EarthRadius * std::log(std::tan(Pi / 4.0 + latitudeInRadians / 2.0));
 
             return WebMercatorPoint3D(xInMeters, yInMeters, wgs84.m_HeightInMeters);
         }
 
         inline WGS84Point2D ToWGS84(const WebMercatorPoint2D& webMercator)
         {
-            double longitudeInDegrees = (webMercator.m_XInMeters / EARTH_RADIUS) * 180.0 / PI;
+            double longitudeInDegrees = (webMercator.m_XInMeters / EarthRadius) * 180.0 / Pi;
             double latitudeInDegrees =
-                (2.0 * std::atan(std::exp(webMercator.m_YInMeters / EARTH_RADIUS)) - PI / 2.0) * 180.0 / PI;
+                (2.0 * std::atan(std::exp(webMercator.m_YInMeters / EarthRadius)) - Pi / 2.0) * 180.0 / Pi;
 
             return WGS84Point2D(longitudeInDegrees, latitudeInDegrees);
         }
 
         inline WGS84Point3D ToWGS84(const WebMercatorPoint3D& webMercator)
         {
-            double longitudeInDegrees = (webMercator.m_XInMeters / EARTH_RADIUS) * 180.0 / PI;
+            double longitudeInDegrees = (webMercator.m_XInMeters / EarthRadius) * 180.0 / Pi;
             double latitudeInDegrees =
-                (2.0 * std::atan(std::exp(webMercator.m_YInMeters / EARTH_RADIUS)) - PI / 2.0) * 180.0 / PI;
+                (2.0 * std::atan(std::exp(webMercator.m_YInMeters / EarthRadius)) - Pi / 2.0) * 180.0 / Pi;
 
             return WGS84Point3D(longitudeInDegrees, latitudeInDegrees, webMercator.m_HeightInMeters);
         }
