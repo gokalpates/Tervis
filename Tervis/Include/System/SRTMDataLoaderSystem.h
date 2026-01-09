@@ -19,6 +19,7 @@ namespace tervis
             void LoadSRTMData();
             void CreateQuadMesh();
             void CreateSRTMMaterial();
+            void TestSRTMAPI();
 
             gce::LoggerService& m_LoggerService;
             gce::PathService& m_PathService;

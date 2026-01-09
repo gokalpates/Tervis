@@ -21,6 +21,7 @@ namespace tervis
         LoadSRTMData();
         CreateQuadMesh();
         CreateSRTMMaterial();
+        TestSRTMAPI();
     }
 
     void SRTMDataLoaderSystem::Update()
@@ -73,5 +74,33 @@ namespace tervis
         auto& srtmMaterial = m_ResourceManagerService.CreateMaterial(srtmMaterialName);
 
         srtmMaterial->SetTexture(gce::MaterialKeys::BaseColorMap, srtmGpuImageName);
+    }
+
+    void SRTMDataLoaderSystem::TestSRTMAPI()
+    {
+        auto boundingBox = m_SRTMData.GetBoundingBox();
+
+        if (m_SRTMData.Contains(boundingBox.TopLeftCorner))
+        {
+            m_LoggerService.Info("Contains top left.");
+        }
+
+        if (m_SRTMData.Contains(boundingBox.BottomRightCorner))
+        {
+            m_LoggerService.Info("Contains bottom right.");
+        }
+
+        auto sample = m_SRTMData.TrySample(m_SRTMData.GetWorldFileData().TopLeftCenter, SRTMData::SampleMode::Bilinear);
+        if (sample)
+        {
+            m_LoggerService.Info("Result {}", sample.value().m_HeightInMeters);
+        }
+
+        auto karaAda = WGS84Point2D(26.3386, 38.441300);
+        sample = m_SRTMData.TrySample(karaAda, SRTMData::SampleMode::Bilinear);
+        if (sample)
+        {
+            m_LoggerService.Info("Result {}", sample.value().m_HeightInMeters);
+        }
     }
 }  // namespace tervis
