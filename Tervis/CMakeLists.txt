@@ -2,6 +2,8 @@ cmake_minimum_required (VERSION 3.20)
 
 add_executable(Tervis 
 
+ "Include/Common/WebMercatorPoint2D.h"
+ "Include/Common/WebMercatorPoint3D.h"
  "Include/Common/WGS84Point2D.h"
  "Include/Common/WGS84Point3D.h"
  "Include/Common/SRTMData.h"
