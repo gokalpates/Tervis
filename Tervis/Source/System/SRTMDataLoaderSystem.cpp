@@ -90,14 +90,13 @@ namespace tervis
             m_LoggerService.Info("Contains bottom right.");
         }
 
-        auto sample = m_SRTMData.TrySample(m_SRTMData.GetWorldFileData().TopLeftCenter, SRTMData::SampleMode::Bilinear);
+        auto sample = m_SRTMData.TrySample(boundingBox.TopLeftCorner, SRTMData::SampleMode::Bilinear);
         if (sample)
         {
             m_LoggerService.Info("Result {}", sample.value().m_HeightInMeters);
         }
 
-        auto karaAda = WGS84Point2D(26.3386, 38.441300);
-        sample = m_SRTMData.TrySample(karaAda, SRTMData::SampleMode::Bilinear);
+        sample = m_SRTMData.TrySample(boundingBox.BottomRightCorner, SRTMData::SampleMode::Bilinear);
         if (sample)
         {
             m_LoggerService.Info("Result {}", sample.value().m_HeightInMeters);

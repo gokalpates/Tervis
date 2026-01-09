@@ -166,10 +166,10 @@ namespace tervis
 
     std::optional<WGS84Point3D> SRTMData::SampleNearest(const WGS84Point2D& point) const
     {
-        double pixelX = (point.m_LongitudeInDegrees - m_WorldFileData.TopLeftCenter.m_LongitudeInDegrees) /
+        double pixelX = (point.m_LongitudeInDegrees - m_BoundingBox.TopLeftCorner.m_LongitudeInDegrees) /
                         m_WorldFileData.PixelSizeXInDegrees;
-        double pixelY = (point.m_LatitudeInDegrees - m_WorldFileData.TopLeftCenter.m_LatitudeInDegrees) /
-                        m_WorldFileData.PixelSizeYInDegrees;
+        double pixelY =
+            (point.m_LatitudeInDegrees - m_BoundingBox.TopLeftCorner.m_LatitudeInDegrees) / m_WorldFileData.PixelSizeYInDegrees;
 
         int32_t x = static_cast<int32_t>(std::round(pixelX));
         int32_t y = static_cast<int32_t>(std::round(pixelY));
@@ -191,10 +191,10 @@ namespace tervis
 
     std::optional<WGS84Point3D> SRTMData::SampleLinear(const WGS84Point2D& point) const
     {
-        double pixelX = (point.m_LongitudeInDegrees - m_WorldFileData.TopLeftCenter.m_LongitudeInDegrees) /
+        double pixelX = (point.m_LongitudeInDegrees - m_BoundingBox.TopLeftCorner.m_LongitudeInDegrees) /
                         m_WorldFileData.PixelSizeXInDegrees;
-        double pixelY = (point.m_LatitudeInDegrees - m_WorldFileData.TopLeftCenter.m_LatitudeInDegrees) /
-                        m_WorldFileData.PixelSizeYInDegrees;
+        double pixelY =
+            (point.m_LatitudeInDegrees - m_BoundingBox.TopLeftCorner.m_LatitudeInDegrees) / m_WorldFileData.PixelSizeYInDegrees;
 
         int32_t x0 = static_cast<int32_t>(std::floor(pixelX));
         int32_t y0 = static_cast<int32_t>(std::floor(pixelY));
