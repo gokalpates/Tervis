@@ -1,6 +1,7 @@
 #include "System/SRTMDataLoaderSystem.h"
 
 #include <im3d.h>
+#include <imgui.h>
 
 #include <Core/gceMaterialKeys.h>
 #include <Core/gceCoreUtilities.h>
@@ -25,18 +26,21 @@ namespace tervis
     void SRTMDataLoaderSystem::Initialize()
     {
         LoadSRTMData();
-        CreateDebugTerrainMesh();
+        CreateTerrainChunk();
     }
 
     void SRTMDataLoaderSystem::Update()
     {
         auto cameraPosition = m_CameraService.GetCameraPosition();
 
-        for (auto& debugTerrainVertex : m_DebugTerrainMesh)
+        const auto& chunkMesh = m_TerrainChunk.GetChunkMesh();
+        for (const auto& debugTerrainVertex : chunkMesh)
         {
             glm::vec3 drawPosition = debugTerrainVertex - cameraPosition;
             Im3d::DrawPoint(Im3d::Vec3(drawPosition.x, drawPosition.y, drawPosition.z), 10.f, Im3d::Color_Red);
         }
+
+        DrawMoveToTerrainChunkPanel();
     }
 
     void SRTMDataLoaderSystem::Shutdown()
@@ -51,45 +55,30 @@ namespace tervis
         }
     }
 
-    void SRTMDataLoaderSystem::CreateDebugTerrainMesh()
+    void SRTMDataLoaderSystem::CreateTerrainChunk()
     {
-        auto topLeftWGS84 = WGS84Point2D(26.182043, 38.552688);
-        auto bottomRightWGS84 = WGS84Point2D(26.309666, 38.468870);
+        TerrainChunkCreateSettings settings;
+        settings.m_TopLeftCorner = WGS84Point2D(26.182043, 38.552688);
+        settings.m_BottomRightCorner = WGS84Point2D(26.309666, 38.468870);
+        settings.m_SampleSize = glm::uvec2(128u, 128u);
 
-        auto topLeftWebMercator = coordinateConverter::ToWebMercator(topLeftWGS84);
-        auto topLeftGL = coordinateConverter::ToGL({topLeftWebMercator.m_XInMeters, topLeftWebMercator.m_YInMeters, 0.0});
-        m_LoggerService.Info("Go to: {} | {} | {}", topLeftGL.x, topLeftGL.y, topLeftGL.z);
-
-        glm::uvec2 sampleCount(100u, 100u);
-        auto deltaWGS84Longitude = (bottomRightWGS84.m_LongitudeInDegrees - topLeftWGS84.m_LongitudeInDegrees) / sampleCount.x;
-        auto deltaWGS84Latitude = (bottomRightWGS84.m_LatitudeInDegrees - topLeftWGS84.m_LatitudeInDegrees) / sampleCount.y;
-
-        m_DebugTerrainMesh.resize(sampleCount.x * sampleCount.y);
-
-        for (uint32_t sampleY = 0; sampleY < sampleCount.y; sampleY++)
+        if (m_TerrainChunk.GenerateChunk(settings, m_SRTMData))
         {
-            for (uint32_t sampleX = 0; sampleX < sampleCount.x; sampleX++)
+            m_LoggerService.Info("Could not create terrain chunk.");
+        }
+    }
+
+    void SRTMDataLoaderSystem::DrawMoveToTerrainChunkPanel()
+    {
+        if (ImGui::Begin("Move to terrain chunk."))
+        {
+            if (ImGui::Button("Go"))
             {
-                WGS84Point2D samplingPoint = topLeftWGS84;
-                samplingPoint.m_LongitudeInDegrees += sampleX * deltaWGS84Longitude;
-                samplingPoint.m_LatitudeInDegrees += sampleY * deltaWGS84Latitude;
-
-                auto sample = m_SRTMData.TrySample(samplingPoint, SRTMData::SampleMode::Bilinear);
-                if (sample)
-                {
-                    auto webMercator = coordinateConverter::ToWebMercator(sample.value());
-                    auto gl = coordinateConverter::ToGL(webMercator);
-
-                    m_DebugTerrainMesh[sampleY * sampleCount.x + sampleX] = gl;
-                }
-                else
-                {
-                    m_DebugTerrainMesh[sampleY * sampleCount.x + sampleX] = glm::dvec3(0.0);
-
-                    m_LoggerService.Info("Sampling failed at WGS84 longitude: {}, latitude {}",
-                                         samplingPoint.m_LongitudeInDegrees, samplingPoint.m_LatitudeInDegrees);
-                }
+                auto location = m_TerrainChunk.GetBoundingBox().m_Minimum;
+                m_CameraService.SetCameraPosition(location);
             }
+
+            ImGui::End();
         }
     }
 }  // namespace tervis

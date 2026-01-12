@@ -8,6 +8,8 @@ add_executable(Tervis
  "Include/Common/WGS84Point2D.h"
  "Include/Common/WGS84Point3D.h"
  "Include/Common/SRTMData.h"
+ "Include/Common/TerrainChunk.h"
+ "Include/Common/TerrainChunkCreateSettings.h"
  "Include/Common/WorldFileData.h"
  "Include/Rendering/TervisRenderer.h"
  "Include/Service/ClientServices.h"
@@ -15,6 +17,7 @@ add_executable(Tervis
  "Include/System/SRTMDataLoaderSystem.h"
 
  "Source/Common/SRTMData.cpp"
+ "Source/Common/TerrainChunk.cpp"
  "Source/Rendering/TervisRenderer.cpp"
  "Source/Service/ClientServices.cpp"
  "Source/Service/SRTMDataService.cpp"
