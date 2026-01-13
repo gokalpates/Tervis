@@ -31,7 +31,9 @@ namespace tervis
 
     void SRTMDataLoaderSystem::Update()
     {
-        auto cameraPosition = m_CameraService.GetCameraPosition();
+        auto* activeCamera = m_CameraService.GetActiveCamera();
+
+        auto cameraPosition = activeCamera->GetCameraPosition();
 
         const auto& chunkMesh = m_TerrainChunk.GetChunkMesh();
         for (const auto& debugTerrainVertex : chunkMesh)
@@ -75,7 +77,9 @@ namespace tervis
             if (ImGui::Button("Go"))
             {
                 auto location = m_TerrainChunk.GetBoundingBox().m_Minimum;
-                m_CameraService.SetCameraPosition(location);
+
+                auto* activeCamera = m_CameraService.GetActiveCamera();
+                activeCamera->SetCameraPosition(location);
             }
 
             ImGui::End();
