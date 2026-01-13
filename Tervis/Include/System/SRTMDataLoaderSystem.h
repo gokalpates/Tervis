@@ -25,6 +25,7 @@ namespace tervis
             gce::PathService& m_PathService;
             gce::ResourceManagerService& m_ResourceManagerService;
             gce::GraphicsService& m_GraphicsService;
+            gce::DebugDrawService& m_DebugDrawService;
             gce::CameraService& m_CameraService;
 
             SRTMData m_SRTMData;

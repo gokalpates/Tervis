@@ -1,10 +1,8 @@
 #include "System/SRTMDataLoaderSystem.h"
 
-#include <im3d.h>
 #include <imgui.h>
 
 #include <Core/gceMaterialKeys.h>
-#include <Core/gceCoreUtilities.h>
 
 #include "Common/CoordinateConverter.h"
 
@@ -15,6 +13,7 @@ namespace tervis
           m_PathService(services.GetPathService()),
           m_ResourceManagerService(services.GetResourceManagerService()),
           m_GraphicsService(services.GetGraphicsService()),
+          m_DebugDrawService(services.GetDebugDrawService()),
           m_CameraService(services.GetCameraService())
     {
     }
@@ -31,15 +30,10 @@ namespace tervis
 
     void SRTMDataLoaderSystem::Update()
     {
-        auto* activeCamera = m_CameraService.GetActiveCamera();
-
-        auto cameraPosition = activeCamera->GetCameraPosition();
-
         const auto& chunkMesh = m_TerrainChunk.GetChunkMesh();
         for (const auto& debugTerrainVertex : chunkMesh)
         {
-            glm::vec3 drawPosition = debugTerrainVertex - cameraPosition;
-            Im3d::DrawPoint(Im3d::Vec3(drawPosition.x, drawPosition.y, drawPosition.z), 10.f, Im3d::Color_Red);
+            m_DebugDrawService.DrawPoint(debugTerrainVertex, 5.f, glm::vec4(1.f, 0.f, 1.f, 1.f));
         }
 
         DrawMoveToTerrainChunkPanel();
