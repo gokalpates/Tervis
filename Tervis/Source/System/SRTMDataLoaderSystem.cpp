@@ -3,6 +3,7 @@
 #include <imgui.h>
 
 #include <Core/gceMaterialKeys.h>
+#include <Feature/Camera/EditorCamera.h>
 
 #include "Common/CoordinateConverter.h"
 
@@ -14,7 +15,8 @@ namespace tervis
           m_ResourceManagerService(services.GetResourceManagerService()),
           m_GraphicsService(services.GetGraphicsService()),
           m_DebugDrawService(services.GetDebugDrawService()),
-          m_CameraService(services.GetCameraService())
+          m_CameraService(services.GetCameraService()),
+          m_SimulationStateService(services.GetSimulationStateService())
     {
     }
 
@@ -36,7 +38,7 @@ namespace tervis
             m_DebugDrawService.DrawPoint(debugTerrainVertex, 5.f, glm::vec4(1.f, 0.f, 1.f, 1.f));
         }
 
-        DrawMoveToTerrainChunkPanel();
+        DrawCameraCheatPanel();
     }
 
     void SRTMDataLoaderSystem::Shutdown()
@@ -64,15 +66,29 @@ namespace tervis
         }
     }
 
-    void SRTMDataLoaderSystem::DrawMoveToTerrainChunkPanel()
+    void SRTMDataLoaderSystem::DrawCameraCheatPanel()
     {
-        if (ImGui::Begin("Move to terrain chunk."))
+        if (ImGui::Begin("Camera Cheat Panel"))
         {
-            if (ImGui::Button("Go"))
+            auto* activeCamera = m_CameraService.GetActiveCamera();
+
+            bool isEditor = m_SimulationStateService.GetCurrentState() == gce::SimulationState::Idle;
+
+            if (ImGui::Button("Set Camera Properties"))
+            {
+                if (!isEditor)
+                {
+                    m_LoggerService.Info("Could not set editor camera. Are u sure you are in idle mode?");
+                }
+
+                auto* editorCamera = reinterpret_cast<gce::EditorCamera*>(activeCamera);
+                editorCamera->SetCameraFar(22'000.0);
+                editorCamera->SetCameraSpeed(1000.0);
+            }
+
+            if (ImGui::Button("Go to Terrain Chunk"))
             {
                 auto location = m_TerrainChunk.GetBoundingBox().m_Minimum;
-
-                auto* activeCamera = m_CameraService.GetActiveCamera();
                 activeCamera->SetCameraPosition(location);
             }
 

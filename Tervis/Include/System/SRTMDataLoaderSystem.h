@@ -19,7 +19,7 @@ namespace tervis
         private:
             void LoadSRTMData();
             void CreateTerrainChunk();
-            void DrawMoveToTerrainChunkPanel();
+            void DrawCameraCheatPanel();
 
             gce::LoggerService& m_LoggerService;
             gce::PathService& m_PathService;
@@ -27,6 +27,7 @@ namespace tervis
             gce::GraphicsService& m_GraphicsService;
             gce::DebugDrawService& m_DebugDrawService;
             gce::CameraService& m_CameraService;
+            gce::SimulationStateService& m_SimulationStateService;
 
             SRTMData m_SRTMData;
             TerrainChunk m_TerrainChunk;
