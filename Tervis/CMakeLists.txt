@@ -10,7 +10,7 @@ add_executable(Tervis
  "Include/Common/WGS84Point2D.h"
  "Include/Common/WGS84Point3D.h"
  "Include/Common/SRTMData.h"
- "Include/Common/Terrain.h"
+ 
  "Include/Common/TerrainChunk.h"
  "Include/Common/TerrainChunkCreateSettings.h"
  "Include/Common/TerrainChunkProcessSettings.h"
@@ -21,7 +21,6 @@ add_executable(Tervis
  "Include/System/SRTMDataLoaderSystem.h"
 
  "Source/Common/SRTMData.cpp"
- "Source/Common/Terrain.cpp"
  "Source/Common/TerrainChunk.cpp"
  "Source/Rendering/TervisRenderer.cpp"
  "Source/Service/ClientServices.cpp"
@@ -29,7 +28,7 @@ add_executable(Tervis
  "Source/System/SRTMDataLoaderSystem.cpp"
 
  "Source/Tervis.cpp"
-)
+ "Include/Common/Tile.h" )
 
 target_include_directories (Tervis PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
 

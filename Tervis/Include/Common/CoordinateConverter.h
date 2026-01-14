@@ -8,6 +8,8 @@
 #include "Common/WebMercatorPoint3D.h"
 #include "Common/WGS84Point2D.h"
 #include "Common/WGS84Point3D.h"
+#include "Common/WGS84BoundingBox2D.h"
+#include "Common/Tile.h"
 
 namespace tervis
 {
@@ -44,27 +46,30 @@ namespace tervis
             return WebMercatorPoint3D(xInMeters, yInMeters, wgs84.m_HeightInMeters);
         }
 
-        inline WGS84Point2D ToWGS84(const WebMercatorPoint2D& webMercator)
-        {
-            double longitudeInDegrees = (webMercator.m_XInMeters / EarthRadius) * 180.0 / Pi;
-            double latitudeInDegrees =
-                (2.0 * std::atan(std::exp(webMercator.m_YInMeters / EarthRadius)) - Pi / 2.0) * 180.0 / Pi;
-
-            return WGS84Point2D(longitudeInDegrees, latitudeInDegrees);
-        }
-
-        inline WGS84Point3D ToWGS84(const WebMercatorPoint3D& webMercator)
-        {
-            double longitudeInDegrees = (webMercator.m_XInMeters / EarthRadius) * 180.0 / Pi;
-            double latitudeInDegrees =
-                (2.0 * std::atan(std::exp(webMercator.m_YInMeters / EarthRadius)) - Pi / 2.0) * 180.0 / Pi;
-
-            return WGS84Point3D(longitudeInDegrees, latitudeInDegrees, webMercator.m_HeightInMeters);
-        }
-
         inline glm::dvec3 ToGL(const WebMercatorPoint3D& webMercator)
         {
             return glm::dvec3(webMercator.m_XInMeters, webMercator.m_HeightInMeters, -webMercator.m_YInMeters);
+        }
+
+        inline WGS84BoundingBox2D ToWGS84BoundingBox2D(const Tile& tile)
+        {
+            const double z = static_cast<double>(1LL << tile.GetZoom());
+            const double x = static_cast<double>(tile.GetX());
+            const double y = static_cast<double>(tile.GetY());
+
+            const double longitudeLeft = x / z * 360.0 - 180.0;
+            const double longitudeRight = (x + 1.0) / z * 360.0 - 180.0;
+
+            const double latitudeTopInRadians = std::atan(std::sinh(Pi * (1.0 - 2.0 * y / z)));
+            const double latitudeBottomInRadians = std::atan(std::sinh(Pi * (1.0 - 2.0 * (y + 1.0) / z)));
+
+            const double latitudeTop = latitudeTopInRadians * 180.0 / Pi;
+            const double latitudeBottom = latitudeBottomInRadians * 180.0 / Pi;
+
+            WGS84BoundingBox2D boundingBox;
+            boundingBox.m_TopLeftCorner = WGS84Point2D(longitudeLeft, latitudeTop);
+            boundingBox.m_BottomRightCorner = WGS84Point2D(longitudeRight, latitudeBottom);
+            return boundingBox;
         }
     }  // namespace coordinateConverter
 }  // namespace tervis
