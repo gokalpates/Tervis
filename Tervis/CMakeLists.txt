@@ -5,6 +5,7 @@ add_executable(Tervis
  "Include/Common/CoordinateConverter.h"
  "Include/Common/WebMercatorPoint2D.h"
  "Include/Common/WebMercatorPoint3D.h"
+ "Include/Common/WGS84BoundingBox2D.h"
  "Include/Common/WGS84Point2D.h"
  "Include/Common/WGS84Point3D.h"
  "Include/Common/SRTMData.h"

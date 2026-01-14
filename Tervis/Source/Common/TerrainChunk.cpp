@@ -48,7 +48,10 @@ namespace tervis
                                            const TerrainChunkProcessSettings& processSettings,
                                            const SRTMData& srtmData) const
     {
-        if (!srtmData.Contains(createSettings.m_TopLeftCorner) || !srtmData.Contains(createSettings.m_BottomRightCorner))
+        const auto& srtmDataBoundingBox = srtmData.GetBoundingBox();
+
+        if (!srtmDataBoundingBox.Contains(createSettings.m_TopLeftCorner) ||
+            !srtmDataBoundingBox.Contains(createSettings.m_BottomRightCorner))
         {
             return false;
         }

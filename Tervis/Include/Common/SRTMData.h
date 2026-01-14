@@ -8,18 +8,13 @@
 #include "Common/WorldFileData.h"
 #include "Common/WGS84Point2D.h"
 #include "Common/WGS84Point3D.h"
+#include "Common/WGS84BoundingBox2D.h"
 
 namespace tervis
 {
     class SRTMData
     {
         public:
-            struct BoundingBox
-            {
-                    WGS84Point2D TopLeftCorner;
-                    WGS84Point2D BottomRightCorner;
-            };
-
             enum class SampleMode
             {
                 Nearest,
@@ -34,8 +29,7 @@ namespace tervis
             const WorldFileData& GetWorldFileData() const;
             glm::uvec2 GetSize() const;
             const std::vector<int16_t>& GetHeights() const;
-            BoundingBox GetBoundingBox() const;
-            bool Contains(const WGS84Point2D& point) const;
+            const WGS84BoundingBox2D& GetBoundingBox() const;
 
             std::optional<WGS84Point3D> TrySample(const WGS84Point2D& point, SampleMode mode) const;
 
@@ -50,6 +44,6 @@ namespace tervis
             WorldFileData m_WorldFileData;
             glm::uvec2 m_Size;
             std::vector<int16_t> m_Data;
-            BoundingBox m_BoundingBox;
+            WGS84BoundingBox2D m_BoundingBox;
     };
 }  // namespace tervis
