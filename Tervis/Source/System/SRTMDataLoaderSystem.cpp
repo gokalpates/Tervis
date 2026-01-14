@@ -57,7 +57,7 @@ namespace tervis
 
         TerrainChunkProcessSettings processSettings;
 
-        if (m_TerrainChunk.GenerateChunk(createSettings, processSettings, m_SRTMData))
+        if (!m_TerrainChunk.GenerateChunk(createSettings, processSettings, &m_SRTMData))
         {
             m_LoggerService.Info("Could not create terrain chunk.");
         }

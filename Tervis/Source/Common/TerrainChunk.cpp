@@ -14,7 +14,7 @@ namespace tervis
 
     bool TerrainChunk::GenerateChunk(const TerrainChunkCreateSettings& createSettings,
                                      const TerrainChunkProcessSettings& processSettings,
-                                     const SRTMData& srtmData)
+                                     const SRTMData* srtmData)
     {
         if (!IsValidChunkRequest(createSettings, processSettings, srtmData))
         {
@@ -30,7 +30,6 @@ namespace tervis
         }
 
         CalculateBoundingBox();
-
         return true;
     }
 
@@ -39,16 +38,16 @@ namespace tervis
         return m_TerrainChunkVertices;
     }
 
-    TerrainChunk::BoundingBox TerrainChunk::GetBoundingBox() const
+    const TerrainChunk::BoundingBox& TerrainChunk::GetBoundingBox() const
     {
         return m_BoundingBox;
     }
 
     bool TerrainChunk::IsValidChunkRequest(const TerrainChunkCreateSettings& createSettings,
                                            const TerrainChunkProcessSettings& processSettings,
-                                           const SRTMData& srtmData) const
+                                           const SRTMData* srtmData) const
     {
-        const auto& srtmDataBoundingBox = srtmData.GetBoundingBox();
+        const auto& srtmDataBoundingBox = srtmData->GetBoundingBox();
 
         if (!srtmDataBoundingBox.Contains(createSettings.m_TopLeftCorner) ||
             !srtmDataBoundingBox.Contains(createSettings.m_BottomRightCorner))
@@ -86,7 +85,7 @@ namespace tervis
         }
     }
 
-    bool TerrainChunk::GenerateChunkMesh(const SRTMData& srtmData)
+    bool TerrainChunk::GenerateChunkMesh(const SRTMData* srtmData)
     {
         auto topLeftWebMercator = coordinateConverter::ToWebMercator(m_CreateSettings.m_TopLeftCorner);
         auto topLeftGL = coordinateConverter::ToGL({topLeftWebMercator.m_XInMeters, topLeftWebMercator.m_YInMeters, 0.0});
@@ -108,7 +107,7 @@ namespace tervis
                 samplingPoint.m_LongitudeInDegrees += sampleX * deltaWGS84Longitude;
                 samplingPoint.m_LatitudeInDegrees += sampleY * deltaWGS84Latitude;
 
-                auto sample = srtmData.TrySample(samplingPoint, SRTMData::SampleMode::Bilinear);
+                auto sample = srtmData->TrySample(samplingPoint, SRTMData::SampleMode::Bilinear);
                 if (sample)
                 {
                     auto& sampleValue = sample.value();

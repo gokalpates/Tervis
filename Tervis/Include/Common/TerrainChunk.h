@@ -24,16 +24,16 @@ namespace tervis
 
             bool GenerateChunk(const TerrainChunkCreateSettings& createSettings,
                                const TerrainChunkProcessSettings& processSettings,
-                               const SRTMData& srtmData);
+                               const SRTMData* srtmData);
             const std::vector<glm::dvec3>& GetChunkMesh() const;
-            BoundingBox GetBoundingBox() const;
+            const BoundingBox& GetBoundingBox() const;
 
         private:
             bool IsValidChunkRequest(const TerrainChunkCreateSettings& createSettings,
                                      const TerrainChunkProcessSettings& processSettings,
-                                     const SRTMData& srtmData) const;
+                                     const SRTMData* srtmData) const;
             void CalculateBoundingBox();
-            bool GenerateChunkMesh(const SRTMData& srtmData);
+            bool GenerateChunkMesh(const SRTMData* srtmData);
             void ProcessSample(WGS84Point3D& sample);
 
             TerrainChunkCreateSettings m_CreateSettings;
