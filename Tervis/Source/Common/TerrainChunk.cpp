@@ -38,7 +38,7 @@ namespace tervis
         return m_TerrainChunkVertices;
     }
 
-    const TerrainChunk::BoundingBox& TerrainChunk::GetBoundingBox() const
+    const BoundingBox& TerrainChunk::GetBoundingBox() const
     {
         return m_BoundingBox;
     }

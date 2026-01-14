@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Common/BoundingBox.h"
 #include "Common/TerrainChunkCreateSettings.h"
 #include "Common/TerrainChunkProcessSettings.h"
 #include "Common/SRTMData.h"
@@ -9,16 +10,6 @@ namespace tervis
     class TerrainChunk
     {
         public:
-            struct BoundingBox
-            {
-                    BoundingBox() : m_Minimum(0.0), m_Maximum(0.0)
-                    {
-                    }
-
-                    glm::dvec3 m_Minimum;
-                    glm::dvec3 m_Maximum;
-            };
-
             TerrainChunk();
             ~TerrainChunk();
 
