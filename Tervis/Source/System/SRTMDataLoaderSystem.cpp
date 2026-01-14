@@ -32,12 +32,7 @@ namespace tervis
 
     void SRTMDataLoaderSystem::Update()
     {
-        const auto& chunkMesh = m_TerrainChunk.GetChunkMesh();
-        for (const auto& debugTerrainVertex : chunkMesh)
-        {
-            m_DebugDrawService.DrawPoint(debugTerrainVertex, 5.f, glm::vec4(1.f, 0.f, 1.f, 1.f));
-        }
-
+        DrawTerrainChunkVertices();
         DrawCameraCheatPanel();
     }
 
@@ -64,6 +59,20 @@ namespace tervis
         {
             m_LoggerService.Info("Could not create terrain chunk.");
         }
+    }
+
+    void SRTMDataLoaderSystem::DrawTerrainChunkVertices()
+    {
+        const auto& chunkMesh = m_TerrainChunk.GetChunkMesh();
+        for (const auto& debugTerrainVertex : chunkMesh)
+        {
+            m_DebugDrawService.DrawPoint(debugTerrainVertex, 5.f, glm::vec4(1.f, 0.f, 1.f, 1.f));
+        }
+
+        m_DebugDrawService.SetColor(glm::vec4(1.0, 0.0, 0.0, 1.f));
+
+        const auto& boundingBox = m_TerrainChunk.GetBoundingBox();
+        m_DebugDrawService.DrawAlignedBox(boundingBox.m_Minimum, boundingBox.m_Maximum);
     }
 
     void SRTMDataLoaderSystem::DrawCameraCheatPanel()
