@@ -50,12 +50,14 @@ namespace tervis
 
     void SRTMDataLoaderSystem::CreateTerrainChunk()
     {
-        TerrainChunkCreateSettings settings;
-        settings.m_TopLeftCorner = WGS84Point2D(26.182043, 38.552688);
-        settings.m_BottomRightCorner = WGS84Point2D(26.309666, 38.468870);
-        settings.m_SampleSize = glm::uvec2(128u, 128u);
+        TerrainChunkCreateSettings createSettings;
+        createSettings.m_TopLeftCorner = WGS84Point2D(26.182043, 38.552688);
+        createSettings.m_BottomRightCorner = WGS84Point2D(26.309666, 38.468870);
+        createSettings.m_SampleSize = glm::uvec2(128u, 128u);
 
-        if (m_TerrainChunk.GenerateChunk(settings, m_SRTMData))
+        TerrainChunkProcessSettings processSettings;
+
+        if (m_TerrainChunk.GenerateChunk(createSettings, processSettings, m_SRTMData))
         {
             m_LoggerService.Info("Could not create terrain chunk.");
         }

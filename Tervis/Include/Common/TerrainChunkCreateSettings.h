@@ -9,6 +9,7 @@ namespace tervis
     struct TerrainChunkCreateSettings
     {
             TerrainChunkCreateSettings()
+                : m_SampleSize(0u)
             {
             }
 

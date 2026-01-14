@@ -12,14 +12,17 @@ namespace tervis
     {
     }
 
-    bool TerrainChunk::GenerateChunk(const TerrainChunkCreateSettings& settings, const SRTMData& srtmData)
+    bool TerrainChunk::GenerateChunk(const TerrainChunkCreateSettings& createSettings,
+                                     const TerrainChunkProcessSettings& processSettings,
+                                     const SRTMData& srtmData)
     {
-        if (!IsValidChunkRequest(settings, srtmData))
+        if (!IsValidChunkRequest(createSettings, processSettings, srtmData))
         {
             return false;
         }
 
-        m_Settings = settings;
+        m_CreateSettings = createSettings;
+        m_ProcessSettings = processSettings;
 
         if (!GenerateChunkMesh(srtmData))
         {
@@ -41,14 +44,21 @@ namespace tervis
         return m_BoundingBox;
     }
 
-    bool TerrainChunk::IsValidChunkRequest(const TerrainChunkCreateSettings& settings, const SRTMData& srtmData) const
+    bool TerrainChunk::IsValidChunkRequest(const TerrainChunkCreateSettings& createSettings,
+                                           const TerrainChunkProcessSettings& processSettings,
+                                           const SRTMData& srtmData) const
     {
-        if (!srtmData.Contains(settings.m_TopLeftCorner) || !srtmData.Contains(settings.m_BottomRightCorner))
+        if (!srtmData.Contains(createSettings.m_TopLeftCorner) || !srtmData.Contains(createSettings.m_BottomRightCorner))
         {
             return false;
         }
 
-        if (settings.m_SampleSize.x < 1u || settings.m_SampleSize.y < 1u)
+        if (createSettings.m_SampleSize.x < 1u || createSettings.m_SampleSize.y < 1u)
+        {
+            return false;
+        }
+
+        if (processSettings.m_MaximumHeight < processSettings.m_MinimumHeight)
         {
             return false;
         }
@@ -75,33 +85,37 @@ namespace tervis
 
     bool TerrainChunk::GenerateChunkMesh(const SRTMData& srtmData)
     {
-        auto topLeftWebMercator = coordinateConverter::ToWebMercator(m_Settings.m_TopLeftCorner);
+        auto topLeftWebMercator = coordinateConverter::ToWebMercator(m_CreateSettings.m_TopLeftCorner);
         auto topLeftGL = coordinateConverter::ToGL({topLeftWebMercator.m_XInMeters, topLeftWebMercator.m_YInMeters, 0.0});
 
-        auto deltaWGS84Longitude =
-            (m_Settings.m_BottomRightCorner.m_LongitudeInDegrees - m_Settings.m_TopLeftCorner.m_LongitudeInDegrees) /
-            m_Settings.m_SampleSize.x;
+        auto deltaWGS84Longitude = (m_CreateSettings.m_BottomRightCorner.m_LongitudeInDegrees -
+                                    m_CreateSettings.m_TopLeftCorner.m_LongitudeInDegrees) /
+                                   m_CreateSettings.m_SampleSize.x;
         auto deltaWGS84Latitude =
-            (m_Settings.m_BottomRightCorner.m_LatitudeInDegrees - m_Settings.m_TopLeftCorner.m_LatitudeInDegrees) /
-            m_Settings.m_SampleSize.y;
+            (m_CreateSettings.m_BottomRightCorner.m_LatitudeInDegrees - m_CreateSettings.m_TopLeftCorner.m_LatitudeInDegrees) /
+            m_CreateSettings.m_SampleSize.y;
 
-        m_TerrainChunkVertices.resize(m_Settings.m_SampleSize.x * m_Settings.m_SampleSize.y);
+        m_TerrainChunkVertices.resize(m_CreateSettings.m_SampleSize.x * m_CreateSettings.m_SampleSize.y);
 
-        for (uint32_t sampleY = 0; sampleY < m_Settings.m_SampleSize.y; sampleY++)
+        for (uint32_t sampleY = 0; sampleY < m_CreateSettings.m_SampleSize.y; sampleY++)
         {
-            for (uint32_t sampleX = 0; sampleX < m_Settings.m_SampleSize.x; sampleX++)
+            for (uint32_t sampleX = 0; sampleX < m_CreateSettings.m_SampleSize.x; sampleX++)
             {
-                WGS84Point2D samplingPoint = m_Settings.m_TopLeftCorner;
+                WGS84Point2D samplingPoint = m_CreateSettings.m_TopLeftCorner;
                 samplingPoint.m_LongitudeInDegrees += sampleX * deltaWGS84Longitude;
                 samplingPoint.m_LatitudeInDegrees += sampleY * deltaWGS84Latitude;
 
                 auto sample = srtmData.TrySample(samplingPoint, SRTMData::SampleMode::Bilinear);
                 if (sample)
                 {
-                    auto webMercator = coordinateConverter::ToWebMercator(sample.value());
+                    auto& sampleValue = sample.value();
+
+                    ProcessSample(sampleValue);
+
+                    auto webMercator = coordinateConverter::ToWebMercator(sampleValue);
                     auto gl = coordinateConverter::ToGL(webMercator);
 
-                    m_TerrainChunkVertices[sampleY * m_Settings.m_SampleSize.x + sampleX] = gl;
+                    m_TerrainChunkVertices[sampleY * m_CreateSettings.m_SampleSize.x + sampleX] = gl;
                 }
                 else
                 {
@@ -111,5 +125,11 @@ namespace tervis
         }
 
         return true;
+    }
+
+    void TerrainChunk::ProcessSample(WGS84Point3D& sample)
+    {
+        sample.m_HeightInMeters =
+            std::clamp(sample.m_HeightInMeters, m_ProcessSettings.m_MinimumHeight, m_ProcessSettings.m_MaximumHeight);
     }
 }  // namespace tervis
