@@ -1,7 +1,6 @@
 cmake_minimum_required (VERSION 3.20)
 
 add_executable(Tervis 
-
  "Include/Common/Tile.h"
  "Include/Common/BoundingBox.h"
  "Include/Common/CoordinateConverter.h"
@@ -30,7 +29,7 @@ add_executable(Tervis
  "Source/System/SRTMDataLoaderSystem.cpp"
 
  "Source/Tervis.cpp"
- "Include/Common/Tile.h" )
+ "Include/Common/Terrain.h" "Source/Common/Terrain.cpp")
 
 target_include_directories (Tervis PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
 

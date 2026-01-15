@@ -27,12 +27,12 @@ namespace tervis
     void SRTMDataLoaderSystem::Initialize()
     {
         LoadSRTMData();
-        CreateTerrainChunk();
+        CreateTerrainChunks();
     }
 
     void SRTMDataLoaderSystem::Update()
     {
-        DrawTerrainChunkVertices();
+        DrawTerrain();
         DrawCameraCheatPanel();
     }
 
@@ -46,12 +46,13 @@ namespace tervis
         {
             m_LoggerService.Info("Could not load SRTM data.");
         }
+
+        m_Terrain.Initialize(&m_SRTMData);
     }
 
-    void SRTMDataLoaderSystem::CreateTerrainChunk()
+    void SRTMDataLoaderSystem::CreateTerrainChunks()
     {
-        Uint32 zoom = 14;
-
+        uint32_t zoom = 14;
         std::pair<uint32_t, uint32_t> rangeX;
         std::pair<uint32_t, uint32_t> rangeY;
 
@@ -61,30 +62,37 @@ namespace tervis
 
         coordinateConverter::GetTilesAtZoom(area, zoom, rangeX, rangeY);
 
-        TerrainChunkCreateSettings createSettings;
-        createSettings.m_Tile = Tile(zoom, rangeX.first, rangeY.first);
-        createSettings.m_GridSize = 128u;
-
-        TerrainChunkProcessSettings processSettings;
-
-        if (!m_TerrainChunk.Generate(createSettings, processSettings, &m_SRTMData))
+        for (uint32_t y = rangeY.first; y < rangeY.second; y++)
         {
-            m_LoggerService.Info("Could not create terrain chunk.");
+            for (uint32_t x = rangeX.first; x < rangeX.second; x++)
+            {
+                m_Terrain.GenerateChunk(Tile(zoom, x, y));
+            }
         }
     }
 
-    void SRTMDataLoaderSystem::DrawTerrainChunkVertices()
+    void SRTMDataLoaderSystem::DrawTerrain()
     {
-        const auto& chunkMesh = m_TerrainChunk.GetMesh();
-        for (const auto& debugTerrainVertex : chunkMesh)
+        constexpr float vertexSize = 10.f;
+        constexpr glm::vec4 vertexColor = glm::vec4(0.f, 1.f, 0.f, 1.f);
+        constexpr glm::vec4 lineColor = glm::vec4(1.f, 0.f, 0.f, 1.f);
+
+        const auto& chunks = m_Terrain.GetAllChunks();
+        for (auto& chunk : chunks)
         {
-            m_DebugDrawService.DrawPoint(debugTerrainVertex, 5.f, glm::vec4(1.f, 0.f, 1.f, 1.f));
+            const auto& mesh = chunk.GetMesh();
+
+            m_DebugDrawService.BeginPoints();
+            for (auto& vertex : mesh)
+            {
+                m_DebugDrawService.Vertex(vertex, vertexSize, vertexColor);
+            }
+            m_DebugDrawService.End();
+
+            const auto& boundingBox = chunk.GetBoundingBox();
+            m_DebugDrawService.SetColor(lineColor);
+            m_DebugDrawService.DrawAlignedBox(boundingBox.m_Minimum, boundingBox.m_Maximum);
         }
-
-        m_DebugDrawService.SetColor(glm::vec4(1.f, 0.f, 0.f, 1.f));
-
-        const auto& boundingBox = m_TerrainChunk.GetBoundingBox();
-        m_DebugDrawService.DrawAlignedBox(boundingBox.m_Minimum, boundingBox.m_Maximum);
     }
 
     void SRTMDataLoaderSystem::DrawCameraCheatPanel()
@@ -109,7 +117,9 @@ namespace tervis
 
             if (ImGui::Button("Go to Terrain Chunk"))
             {
-                auto boundingBoxWgs84 = coordinateConverter::ToWGS84BoundingBox2D(m_TerrainChunk.GetTile());
+                const auto& chunks = m_Terrain.GetAllChunks();
+
+                auto boundingBoxWgs84 = coordinateConverter::ToWGS84BoundingBox2D(chunks.at(0).GetTile());
                 auto sample = m_SRTMData.TrySample(boundingBoxWgs84.m_TopLeftCorner, SRTMData::SampleMode::Bilinear);
                 auto topLeftWebMercator = coordinateConverter::ToWebMercator(sample.value());
                 auto topLeftGL = coordinateConverter::ToGL(topLeftWebMercator);

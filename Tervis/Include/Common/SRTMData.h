@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <vector>
+#include <optional>
 
 #include <glm/glm.hpp>
 
