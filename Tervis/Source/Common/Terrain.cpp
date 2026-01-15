@@ -29,7 +29,7 @@ namespace tervis
     {
         TerrainChunkCreateSettings createSettings;
         createSettings.m_Tile = tile;
-        createSettings.m_GridSize = 32u;
+        createSettings.m_GridSize = 512u;
 
         TerrainChunkProcessSettings processSettings;
         processSettings.m_MaximumHeight = 9000.0;

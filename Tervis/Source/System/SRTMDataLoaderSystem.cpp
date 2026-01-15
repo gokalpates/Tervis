@@ -52,7 +52,7 @@ namespace tervis
 
     void SRTMDataLoaderSystem::CreateTerrainChunks()
     {
-        uint32_t zoom = 14;
+        uint32_t zoom = 9;
         std::pair<uint32_t, uint32_t> rangeX;
         std::pair<uint32_t, uint32_t> rangeY;
 
@@ -62,9 +62,9 @@ namespace tervis
 
         coordinateConverter::GetTilesAtZoom(area, zoom, rangeX, rangeY);
 
-        for (uint32_t y = rangeY.first; y < rangeY.second; y++)
+        for (uint32_t y = rangeY.first; y <= rangeY.second; y++)
         {
-            for (uint32_t x = rangeX.first; x < rangeX.second; x++)
+            for (uint32_t x = rangeX.first; x <= rangeX.second; x++)
             {
                 m_Terrain.GenerateChunk(Tile(zoom, x, y));
             }
