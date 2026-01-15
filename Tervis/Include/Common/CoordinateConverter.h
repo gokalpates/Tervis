@@ -4,6 +4,8 @@
 
 #include <glm/glm.hpp>
 
+#include <utility>
+
 #include "Common/WebMercatorPoint2D.h"
 #include "Common/WebMercatorPoint3D.h"
 #include "Common/WGS84Point2D.h"
@@ -19,7 +21,10 @@ namespace tervis
         constexpr double Pi = 3.14159265358979323846;
         constexpr double LatitudeLimit = 85.05112878;
 
-        inline std::vector<Tile> ToTiles(const WGS84BoundingBox2D& boundingBox, uint32_t zoom)
+        inline void GetTilesAtZoom(const WGS84BoundingBox2D& boundingBox,
+                                   uint32_t zoom,
+                                   std::pair<uint32_t, uint32_t>& rangeX,
+                                   std::pair<uint32_t, uint32_t>& rangeY)
         {
             double minimumLatitude = std::max(-LatitudeLimit, boundingBox.m_BottomRightCorner.m_LatitudeInDegrees);
             double maximumLatitude = std::min(LatitudeLimit, boundingBox.m_TopLeftCorner.m_LatitudeInDegrees);
@@ -48,6 +53,11 @@ namespace tervis
             maximumTileX = std::max(0u, std::min(maxTileIndex, maximumTileX));
             minimumTileY = std::max(0u, std::min(maxTileIndex, minimumTileY));
             maximumTileY = std::max(0u, std::min(maxTileIndex, maximumTileY));
+
+            rangeX.first = minimumTileX;
+            rangeX.second = maximumTileX;
+            rangeY.first = minimumTileY;
+            rangeY.second = maximumTileY;
         }
 
         inline WGS84BoundingBox2D ToWGS84BoundingBox2D(const Tile& tile)

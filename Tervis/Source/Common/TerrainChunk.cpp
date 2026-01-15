@@ -29,6 +29,9 @@ namespace tervis
             (corners.m_BottomRightCorner.m_LatitudeInDegrees - corners.m_TopLeftCorner.m_LatitudeInDegrees) /
             createSettings.m_GridSize;
 
+        m_BoundingBox.m_Minimum = glm::dvec3(std::numeric_limits<double>::max());
+        m_BoundingBox.m_Maximum = glm::dvec3(std::numeric_limits<double>::lowest());
+
         m_TerrainChunkVertices.resize(createSettings.m_GridSize * createSettings.m_GridSize);
 
         for (uint32_t sampleY = 0; sampleY < createSettings.m_GridSize; sampleY++)
@@ -48,8 +51,15 @@ namespace tervis
 
                     auto webMercator = coordinateConverter::ToWebMercator(sampleValue);
                     auto gl = coordinateConverter::ToGL(webMercator);
-
                     m_TerrainChunkVertices[sampleY * createSettings.m_GridSize + sampleX] = gl;
+
+                    m_BoundingBox.m_Minimum.x = std::min(m_BoundingBox.m_Minimum.x, gl.x);
+                    m_BoundingBox.m_Minimum.y = std::min(m_BoundingBox.m_Minimum.y, gl.y);
+                    m_BoundingBox.m_Minimum.z = std::min(m_BoundingBox.m_Minimum.z, gl.z);
+
+                    m_BoundingBox.m_Maximum.x = std::max(m_BoundingBox.m_Maximum.x, gl.x);
+                    m_BoundingBox.m_Maximum.y = std::max(m_BoundingBox.m_Maximum.y, gl.y);
+                    m_BoundingBox.m_Maximum.z = std::max(m_BoundingBox.m_Maximum.z, gl.z);
                 }
                 else
                 {
@@ -75,5 +85,10 @@ namespace tervis
     const Tile& TerrainChunk::GetTile() const
     {
         return m_Tile;
+    }
+
+    const BoundingBox& TerrainChunk::GetBoundingBox() const
+    {
+        return m_BoundingBox;
     }
 }  // namespace tervis

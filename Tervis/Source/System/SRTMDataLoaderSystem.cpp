@@ -50,9 +50,19 @@ namespace tervis
 
     void SRTMDataLoaderSystem::CreateTerrainChunk()
     {
+        Uint32 zoom = 14;
+
+        std::pair<uint32_t, uint32_t> rangeX;
+        std::pair<uint32_t, uint32_t> rangeY;
+
+        WGS84BoundingBox2D area;
+        area.m_TopLeftCorner = WGS84Point2D(26.182043, 38.552688);
+        area.m_BottomRightCorner = WGS84Point2D(26.309666, 38.468870);
+
+        coordinateConverter::GetTilesAtZoom(area, zoom, rangeX, rangeY);
+
         TerrainChunkCreateSettings createSettings;
-        createSettings.m_TopLeftCorner = WGS84Point2D(26.182043, 38.552688);
-        createSettings.m_BottomRightCorner = WGS84Point2D(26.309666, 38.468870);
+        createSettings.m_Tile = Tile(zoom, rangeX.first, rangeY.first);
         createSettings.m_GridSize = 128u;
 
         TerrainChunkProcessSettings processSettings;
@@ -71,7 +81,10 @@ namespace tervis
             m_DebugDrawService.DrawPoint(debugTerrainVertex, 5.f, glm::vec4(1.f, 0.f, 1.f, 1.f));
         }
 
-        m_DebugDrawService.SetColor(glm::vec4(1.0, 0.0, 0.0, 1.f));
+        m_DebugDrawService.SetColor(glm::vec4(1.f, 0.f, 0.f, 1.f));
+
+        const auto& boundingBox = m_TerrainChunk.GetBoundingBox();
+        m_DebugDrawService.DrawAlignedBox(boundingBox.m_Minimum, boundingBox.m_Maximum);
     }
 
     void SRTMDataLoaderSystem::DrawCameraCheatPanel()
@@ -96,6 +109,13 @@ namespace tervis
 
             if (ImGui::Button("Go to Terrain Chunk"))
             {
+                auto boundingBoxWgs84 = coordinateConverter::ToWGS84BoundingBox2D(m_TerrainChunk.GetTile());
+                auto sample = m_SRTMData.TrySample(boundingBoxWgs84.m_TopLeftCorner, SRTMData::SampleMode::Bilinear);
+                auto topLeftWebMercator = coordinateConverter::ToWebMercator(sample.value());
+                auto topLeftGL = coordinateConverter::ToGL(topLeftWebMercator);
+                topLeftGL.y = -500.0;
+
+                activeCamera->SetCameraPosition(topLeftGL);
             }
 
             ImGui::End();

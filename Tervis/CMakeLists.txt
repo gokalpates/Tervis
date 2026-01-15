@@ -2,6 +2,7 @@ cmake_minimum_required (VERSION 3.20)
 
 add_executable(Tervis 
 
+ "Include/Common/Tile.h"
  "Include/Common/BoundingBox.h"
  "Include/Common/CoordinateConverter.h"
  "Include/Common/WebMercatorPoint2D.h"
@@ -20,6 +21,7 @@ add_executable(Tervis
  "Include/Service/SRTMDataService.h"
  "Include/System/SRTMDataLoaderSystem.h"
 
+ "Source/Common/Tile.cpp"
  "Source/Common/SRTMData.cpp"
  "Source/Common/TerrainChunk.cpp"
  "Source/Rendering/TervisRenderer.cpp"
