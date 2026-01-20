@@ -16,8 +16,7 @@ namespace tervis
                                 const TerrainChunkProcessSettings& processSettings,
                                 const SRTMData* srtmData)
     {
-        m_Tile = createSettings.m_Tile;
-        auto corners = coordinateConverter::ToWGS84BoundingBox2D(m_Tile);
+        auto corners = coordinateConverter::ToWGS84BoundingBox2D(createSettings.m_Tile);
 
         auto topLeftWebMercator = coordinateConverter::ToWebMercator(corners.m_TopLeftCorner);
         auto topLeftGL = coordinateConverter::ToGL({topLeftWebMercator.m_XInMeters, topLeftWebMercator.m_YInMeters, 0.0});
@@ -80,11 +79,6 @@ namespace tervis
     {
         sample.m_HeightInMeters =
             std::clamp(sample.m_HeightInMeters, processSettings.m_MinimumHeight, processSettings.m_MaximumHeight);
-    }
-
-    const Tile& TerrainChunk::GetTile() const
-    {
-        return m_Tile;
     }
 
     const BoundingBox& TerrainChunk::GetBoundingBox() const
