@@ -16,7 +16,8 @@ namespace tervis
           m_GraphicsService(services.GetGraphicsService()),
           m_DebugDrawService(services.GetDebugDrawService()),
           m_CameraService(services.GetCameraService()),
-          m_SimulationStateService(services.GetSimulationStateService())
+          m_SimulationStateService(services.GetSimulationStateService()),
+          m_Terrain(services.GetLoggerService())
     {
     }
 
@@ -32,6 +33,9 @@ namespace tervis
 
     void SRTMDataLoaderSystem::Update()
     {
+        auto* activeCamera = m_CameraService.GetActiveCamera();
+        m_Terrain.Traverse(activeCamera);
+
         DrawTerrain();
         DrawCameraCheatPanel();
     }
@@ -58,7 +62,7 @@ namespace tervis
 
         WGS84BoundingBox2D area;
         area.m_TopLeftCorner = WGS84Point2D(26.182043, 38.552688);
-        area.m_BottomRightCorner = WGS84Point2D(30.309666, 30.468870);
+        area.m_BottomRightCorner = WGS84Point2D(26.309666, 38.468870);
 
         coordinateConverter::GetTilesAtZoom(area, zoom, rangeX, rangeY);
 
@@ -77,19 +81,24 @@ namespace tervis
         constexpr glm::vec4 vertexColor = glm::vec4(0.f, 1.f, 0.f, 1.f);
         constexpr glm::vec4 lineColor = glm::vec4(1.f, 0.f, 0.f, 1.f);
 
-        const auto& chunks = m_Terrain.GetAllChunks();
-        for (auto& chunk : chunks)
+        const auto& allChunks = m_Terrain.GetAllChunks();
+        const auto& visibleChunks = m_Terrain.GetVisibleChunks();
+
+        for (auto& visibleChunk : visibleChunks)
         {
-            const auto& mesh = chunk.second.GetMesh();
+            const auto& chunk = allChunks.at(visibleChunk);
 
             m_DebugDrawService.BeginPoints();
+            
+            const auto& mesh = chunk.GetMesh();
             for (auto& vertex : mesh)
             {
                 m_DebugDrawService.Vertex(vertex, vertexSize, vertexColor);
             }
+
             m_DebugDrawService.End();
 
-            const auto& boundingBox = chunk.second.GetBoundingBox();
+            const auto& boundingBox = chunk.GetBoundingBox();
             m_DebugDrawService.SetColor(lineColor);
             m_DebugDrawService.DrawAlignedBox(boundingBox.m_Minimum, boundingBox.m_Maximum);
         }
