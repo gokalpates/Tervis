@@ -100,19 +100,22 @@ namespace tervis
 
     bool Terrain::IsInRange(gce::ICamera* camera, const Tile& tile, double rangeInMeters)
     {
-        auto tileBoundingBox = coordinateConverter::ToWGS84BoundingBox2D(tile);
+        const auto tileBoundingBox = coordinateConverter::ToWGS84BoundingBox2D(tile);
 
-        auto tileCenterLongitude =
+        const auto tileCenterLongitude =
             (tileBoundingBox.m_TopLeftCorner.m_LongitudeInDegrees + tileBoundingBox.m_BottomRightCorner.m_LongitudeInDegrees) *
             0.5;
-        auto tileCenterLatitude =
+        const auto tileCenterLatitude =
             (tileBoundingBox.m_TopLeftCorner.m_LatitudeInDegrees + tileBoundingBox.m_BottomRightCorner.m_LatitudeInDegrees) *
             0.5;
 
-        auto tileCenterWebMercator = coordinateConverter::ToWebMercator({tileCenterLongitude, tileCenterLatitude, 0.0});
-        auto tileCenterGL = coordinateConverter::ToGL(tileCenterWebMercator);
+        const auto tileCenterWebMercator = coordinateConverter::ToWebMercator({tileCenterLongitude, tileCenterLatitude, 0.0});
+        const auto tileCenterGL = coordinateConverter::ToGL(tileCenterWebMercator);
 
-        auto tileToCameraDistance = glm::length(camera->GetCameraPosition() - tileCenterGL);
+        auto cameraHeightlessPosition = camera->GetCameraPosition();
+        cameraHeightlessPosition.y = 0.0;
+
+        auto tileToCameraDistance = glm::length(cameraHeightlessPosition - tileCenterGL);
 
         if (tileToCameraDistance > rangeInMeters)
         {
