@@ -24,4 +24,9 @@ namespace tervis
     {
         return m_Y;
     }
+
+    bool Tile::operator==(const Tile& other) const
+    {
+        return m_Zoom == other.m_Zoom && m_X == other.m_X && m_Y == other.m_Y;
+    }
 }  // namespace tervis

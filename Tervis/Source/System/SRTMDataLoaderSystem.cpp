@@ -52,13 +52,13 @@ namespace tervis
 
     void SRTMDataLoaderSystem::CreateTerrainChunks()
     {
-        uint32_t zoom = 9;
+        uint32_t zoom = 13;
         std::pair<uint32_t, uint32_t> rangeX;
         std::pair<uint32_t, uint32_t> rangeY;
 
         WGS84BoundingBox2D area;
         area.m_TopLeftCorner = WGS84Point2D(26.182043, 38.552688);
-        area.m_BottomRightCorner = WGS84Point2D(26.309666, 38.468870);
+        area.m_BottomRightCorner = WGS84Point2D(30.309666, 30.468870);
 
         coordinateConverter::GetTilesAtZoom(area, zoom, rangeX, rangeY);
 
@@ -66,7 +66,7 @@ namespace tervis
         {
             for (uint32_t x = rangeX.first; x <= rangeX.second; x++)
             {
-                m_Terrain.GenerateChunk(Tile(zoom, x, y));
+                m_Terrain.TryGenerateChunk(Tile(zoom, x, y));
             }
         }
     }
@@ -80,7 +80,7 @@ namespace tervis
         const auto& chunks = m_Terrain.GetAllChunks();
         for (auto& chunk : chunks)
         {
-            const auto& mesh = chunk.GetMesh();
+            const auto& mesh = chunk.second.GetMesh();
 
             m_DebugDrawService.BeginPoints();
             for (auto& vertex : mesh)
@@ -89,7 +89,7 @@ namespace tervis
             }
             m_DebugDrawService.End();
 
-            const auto& boundingBox = chunk.GetBoundingBox();
+            const auto& boundingBox = chunk.second.GetBoundingBox();
             m_DebugDrawService.SetColor(lineColor);
             m_DebugDrawService.DrawAlignedBox(boundingBox.m_Minimum, boundingBox.m_Maximum);
         }
@@ -119,7 +119,7 @@ namespace tervis
             {
                 const auto& chunks = m_Terrain.GetAllChunks();
 
-                auto boundingBoxWgs84 = coordinateConverter::ToWGS84BoundingBox2D(chunks.at(0).GetTile());
+                auto boundingBoxWgs84 = coordinateConverter::ToWGS84BoundingBox2D(chunks.begin()->first);
                 auto sample = m_SRTMData.TrySample(boundingBoxWgs84.m_TopLeftCorner, SRTMData::SampleMode::Bilinear);
                 auto topLeftWebMercator = coordinateConverter::ToWebMercator(sample.value());
                 auto topLeftGL = coordinateConverter::ToGL(topLeftWebMercator);
