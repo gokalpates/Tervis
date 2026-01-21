@@ -7,6 +7,8 @@
 
 #include <Core/gceTextFile.h>
 
+#include "Common/CoordinateConverter.h"
+
 namespace tervis
 {
     SRTMData::SRTMData() : m_Size(0u)
@@ -43,6 +45,27 @@ namespace tervis
             default:
                 return SampleLinear(point);
         }
+    }
+
+    void SRTMData::DrawBoundingBox(gce::DebugDrawService& debugDrawService) const
+    {
+        const auto& topLeftCornerWgs84 = m_BoundingBox.m_TopLeftCorner;
+        const auto& bottomRightCornerWgs84 = m_BoundingBox.m_BottomRightCorner;
+
+        auto topLeftWebMercator = coordinateConverter::ToWebMercator(
+            {topLeftCornerWgs84.m_LongitudeInDegrees, topLeftCornerWgs84.m_LatitudeInDegrees, 0.0});
+        auto bottomRightWebMercator = coordinateConverter::ToWebMercator(
+            {bottomRightCornerWgs84.m_LongitudeInDegrees, bottomRightCornerWgs84.m_LatitudeInDegrees, 0.0});
+
+        auto topLeftGL = coordinateConverter::ToGL(topLeftWebMercator);
+        auto bottomRightGL = coordinateConverter::ToGL(bottomRightWebMercator);
+
+        constexpr glm::vec4 yellow = glm::vec4(1.f, 1.f, 0.f, 1.f);
+
+        debugDrawService.SetSize(10.f);
+        debugDrawService.SetColor(yellow);
+        debugDrawService.DrawAlignedBox(topLeftGL, bottomRightGL);
+        debugDrawService.SetSize(1.f);
     }
 
     bool SRTMData::LoadSRTMDataFromDisk(const std::filesystem::path& filePath)

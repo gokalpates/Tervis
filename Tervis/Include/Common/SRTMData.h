@@ -6,6 +6,8 @@
 
 #include <glm/glm.hpp>
 
+#include <Graphics/gceDebugDrawService.h>
+
 #include "Common/WorldFileData.h"
 #include "Common/WGS84Point2D.h"
 #include "Common/WGS84Point3D.h"
@@ -33,6 +35,7 @@ namespace tervis
             const WGS84BoundingBox2D& GetBoundingBox() const;
 
             std::optional<WGS84Point3D> TrySample(const WGS84Point2D& point, SampleMode mode) const;
+            void DrawBoundingBox(gce::DebugDrawService& debugDrawService) const;
 
         private:
             bool LoadWorldFileData(const std::filesystem::path& filePath);

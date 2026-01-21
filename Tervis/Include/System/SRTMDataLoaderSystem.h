@@ -17,9 +17,13 @@ namespace tervis
 
         private:
             void LoadSRTMData();
+            void DrawSRTMBoundingBoxes();
+            void DrawSRTMCameraNavigationPanel();
 
             gce::LoggerService& m_LoggerService;
             gce::PathService& m_PathService;
+            gce::DebugDrawService& m_DebugDrawService;
+            gce::CameraService& m_CameraService;
 
             SRTMData m_SRTMData;
     };
