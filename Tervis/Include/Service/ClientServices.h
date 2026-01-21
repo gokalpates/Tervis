@@ -15,7 +15,7 @@ namespace tervis
             void Initialize();
             void Shutdown();
 
-            SRTMService& GetSRTMDataService();
+            SRTMService& GetSRTMService();
 
         private:
             SRTMService m_SRTMDataService;

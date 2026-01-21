@@ -6,7 +6,7 @@
 #include <Core/gceLoggerService.h>
 #include <Core/gceWindowService.h>
 
-#include "Common/SRTMData.h"
+#include "Service/ClientServices.h"
 #include "Common/TerrainChunk.h"
 
 namespace tervis
@@ -14,27 +14,32 @@ namespace tervis
     class Terrain
     {
         public:
-            Terrain(gce::LoggerService& loggerService, gce::WindowService& windowService);
+            Terrain(gce::LoggerService& loggerService,
+                    gce::WindowService& windowService,
+                    gce::DebugDrawService& debugDrawService,
+                    SRTMService& srtmService);
             ~Terrain();
 
-            void Initialize(const SRTMData* srtmData);
             void Traverse(gce::ICamera* camera);
 
-            const SRTMData* GetSRTM() const;
-            bool TryGenerateChunk(const Tile& tile);
+            bool GenerateChunk(const Tile& tile);
             const std::unordered_map<Tile, TerrainChunk>& GetAllChunks() const;
             const std::vector<Tile>& GetVisibleChunks() const;
+            void Draw() const;
 
         private:
             void TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize);
-            bool IsContainingEachOther(const Tile& tile);
-            double ComputeScreenSpaceError(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize, uint32_t maxZoomLevel);
-            bool IsInRange(gce::ICamera* camera, const Tile& tile, double rangeInMeters);
+            double ComputeScreenSpaceError(gce::ICamera* camera,
+                                           const Tile& tile,
+                                           const glm::ivec2& framebufferSize,
+                                           uint32_t maxZoomLevel);
+            bool ContainingEachOther(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize);
 
             gce::LoggerService& m_LoggerService;
             gce::WindowService& m_WindowService;
+            gce::DebugDrawService& m_DebugDrawService;
+            SRTMService& m_SRTMService;
 
-            const SRTMData* m_SRTMData;
             std::unordered_map<Tile, TerrainChunk> m_Chunks;
 
             // Debug

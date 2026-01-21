@@ -1,9 +1,7 @@
 #pragma once
 
-#include "Common/Tile.h"
+#include "Service/SRTMService.h"
 #include "Common/TerrainChunkCreateSettings.h"
-#include "Common/TerrainChunkProcessSettings.h"
-#include "Common/SRTMData.h"
 #include "Common/BoundingBox.h"
 
 namespace tervis
@@ -14,15 +12,12 @@ namespace tervis
             TerrainChunk();
             ~TerrainChunk();
 
-            bool Generate(const TerrainChunkCreateSettings& createSettings,
-                          const TerrainChunkProcessSettings& processSettings,
-                          const SRTMData* srtmData);
+            void Generate(const SRTMService& srtmService, const TerrainChunkCreateSettings& createSettings);
             const std::vector<glm::dvec3>& GetMesh() const;
             const BoundingBox& GetBoundingBox() const;
+            void Draw(gce::DebugDrawService& debugDrawService) const;
 
         private:
-            void ProcessSample(const TerrainChunkProcessSettings& processSettings, WGS84Point3D& sample);
-
             BoundingBox m_BoundingBox;
             std::vector<glm::dvec3> m_TerrainChunkVertices;
     };

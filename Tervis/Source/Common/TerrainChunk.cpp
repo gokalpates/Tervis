@@ -12,9 +12,7 @@ namespace tervis
     {
     }
 
-    bool TerrainChunk::Generate(const TerrainChunkCreateSettings& createSettings,
-                                const TerrainChunkProcessSettings& processSettings,
-                                const SRTMData* srtmData)
+    void TerrainChunk::Generate(const SRTMService& srtmService, const TerrainChunkCreateSettings& createSettings)
     {
         auto corners = coordinateConverter::ToWGS84BoundingBox2D(createSettings.m_Tile);
 
@@ -41,33 +39,20 @@ namespace tervis
                 samplingPoint.m_LongitudeInDegrees += sampleX * deltaWGS84Longitude;
                 samplingPoint.m_LatitudeInDegrees += sampleY * deltaWGS84Latitude;
 
-                auto sample = srtmData->TrySample(samplingPoint, SRTMData::SampleMode::Bilinear);
-                if (sample)
-                {
-                    auto& sampleValue = sample.value();
+                auto sample = srtmService.Sample(samplingPoint, SRTMSampleMode::Bilinear);
+                auto webMercator = coordinateConverter::ToWebMercator(sample);
+                auto gl = coordinateConverter::ToGL(webMercator);
+                m_TerrainChunkVertices[sampleY * createSettings.m_GridSize + sampleX] = gl;
 
-                    ProcessSample(processSettings, sampleValue);
+                m_BoundingBox.m_Minimum.x = std::min(m_BoundingBox.m_Minimum.x, gl.x);
+                m_BoundingBox.m_Minimum.y = std::min(m_BoundingBox.m_Minimum.y, gl.y);
+                m_BoundingBox.m_Minimum.z = std::min(m_BoundingBox.m_Minimum.z, gl.z);
 
-                    auto webMercator = coordinateConverter::ToWebMercator(sampleValue);
-                    auto gl = coordinateConverter::ToGL(webMercator);
-                    m_TerrainChunkVertices[sampleY * createSettings.m_GridSize + sampleX] = gl;
-
-                    m_BoundingBox.m_Minimum.x = std::min(m_BoundingBox.m_Minimum.x, gl.x);
-                    m_BoundingBox.m_Minimum.y = std::min(m_BoundingBox.m_Minimum.y, gl.y);
-                    m_BoundingBox.m_Minimum.z = std::min(m_BoundingBox.m_Minimum.z, gl.z);
-
-                    m_BoundingBox.m_Maximum.x = std::max(m_BoundingBox.m_Maximum.x, gl.x);
-                    m_BoundingBox.m_Maximum.y = std::max(m_BoundingBox.m_Maximum.y, gl.y);
-                    m_BoundingBox.m_Maximum.z = std::max(m_BoundingBox.m_Maximum.z, gl.z);
-                }
-                else
-                {
-                    return false;
-                }
+                m_BoundingBox.m_Maximum.x = std::max(m_BoundingBox.m_Maximum.x, gl.x);
+                m_BoundingBox.m_Maximum.y = std::max(m_BoundingBox.m_Maximum.y, gl.y);
+                m_BoundingBox.m_Maximum.z = std::max(m_BoundingBox.m_Maximum.z, gl.z);
             }
         }
-
-        return true;
     }
 
     const std::vector<glm::dvec3>& TerrainChunk::GetMesh() const
@@ -75,14 +60,29 @@ namespace tervis
         return m_TerrainChunkVertices;
     }
 
-    void TerrainChunk::ProcessSample(const TerrainChunkProcessSettings& processSettings, WGS84Point3D& sample)
-    {
-        sample.m_HeightInMeters =
-            std::clamp(sample.m_HeightInMeters, processSettings.m_MinimumHeight, processSettings.m_MaximumHeight);
-    }
-
     const BoundingBox& TerrainChunk::GetBoundingBox() const
     {
         return m_BoundingBox;
+    }
+
+    void TerrainChunk::Draw(gce::DebugDrawService& debugDrawService) const
+    {
+        constexpr auto red = glm::vec4(1.f, 0.f, 0.f, 1.f);
+        constexpr auto green = glm::vec4(0.f, 1.f, 0.f, 1.f);
+        constexpr auto white = glm::vec4(1.f);
+
+        debugDrawService.BeginPoints();
+        for (auto& vertex : m_TerrainChunkVertices)
+        {
+            if (vertex.y > 0.f)
+            {
+                debugDrawService.Vertex(vertex, 10.f, green);
+            }
+        }
+        debugDrawService.End();
+
+        debugDrawService.SetColor(red);
+        debugDrawService.DrawAlignedBox(m_BoundingBox.m_Minimum, m_BoundingBox.m_Maximum);
+        debugDrawService.SetColor(white);
     }
 }  // namespace tervis

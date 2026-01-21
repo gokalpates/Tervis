@@ -13,7 +13,7 @@ add_executable(Tervis
  
  "Include/Common/TerrainChunk.h"
  "Include/Common/TerrainChunkCreateSettings.h"
- "Include/Common/TerrainChunkProcessSettings.h"
+ 
  "Include/Common/WorldFileData.h"
  "Include/Rendering/TervisRenderer.h"
  "Include/Service/ClientServices.h"
@@ -29,7 +29,7 @@ add_executable(Tervis
  "Source/System/SRTMDataLoaderSystem.cpp"
 
  "Source/Tervis.cpp"
- "Include/Common/Terrain.h" "Source/Common/Terrain.cpp")
+ "Include/Common/Terrain.h" "Source/Common/Terrain.cpp" "Include/System/TerrainUpdateSystem.h" "Source/System/TerrainUpdateSystem.cpp" "Include/Common/SRTMSampleMode.h")
 
 target_include_directories (Tervis PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
 

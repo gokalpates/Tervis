@@ -16,7 +16,7 @@ namespace tervis
           m_PathService(services.GetPathService()),
           m_DebugDrawService(services.GetDebugDrawService()),
           m_CameraService(services.GetCameraService()),
-          m_SRTMService(clientServices.GetSRTMDataService())
+          m_SRTMService(clientServices.GetSRTMService())
     {
     }
 
@@ -33,7 +33,7 @@ namespace tervis
     {
         DrawSRTMCameraNavigationPanel();
 
-        m_SRTMService.DrawSRTMBoundingBoxes();
+        m_SRTMService.Draw();
     }
 
     void SRTMDataLoaderSystem::Shutdown()

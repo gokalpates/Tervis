@@ -18,7 +18,7 @@ namespace tervis
     {
     }
 
-    SRTMService& ClientServices::GetSRTMDataService()
+    SRTMService& ClientServices::GetSRTMService()
     {
         return m_SRTMDataService;
     }

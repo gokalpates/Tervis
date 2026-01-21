@@ -35,19 +35,19 @@ namespace tervis
         return m_BoundingBox;
     }
 
-    std::optional<WGS84Point3D> SRTMData::TrySample(const WGS84Point2D& point, SampleMode mode) const
+    WGS84Point3D SRTMData::Sample(const WGS84Point2D& point, SRTMSampleMode mode) const
     {
         switch (mode)
         {
-            case tervis::SRTMData::SampleMode::Nearest:
+            case SRTMSampleMode::Nearest:
                 return SampleNearest(point);
-            case tervis::SRTMData::SampleMode::Bilinear:
+            case SRTMSampleMode::Bilinear:
             default:
                 return SampleLinear(point);
         }
     }
 
-    void SRTMData::DrawBoundingBox(gce::DebugDrawService& debugDrawService) const
+    void SRTMData::Draw(gce::DebugDrawService& debugDrawService) const
     {
         const auto& topLeftCornerWgs84 = m_BoundingBox.m_TopLeftCorner;
         const auto& bottomRightCornerWgs84 = m_BoundingBox.m_BottomRightCorner;
@@ -173,7 +173,7 @@ namespace tervis
             m_WorldFileData.TopLeftCenter.m_LatitudeInDegrees + m_WorldFileData.PixelSizeYInDegrees * m_Size.y - halfY;
     }
 
-    std::optional<WGS84Point3D> SRTMData::SampleNearest(const WGS84Point2D& point) const
+    WGS84Point3D SRTMData::SampleNearest(const WGS84Point2D& point) const
     {
         double pixelX = (point.m_LongitudeInDegrees - m_BoundingBox.m_TopLeftCorner.m_LongitudeInDegrees) /
                         m_WorldFileData.PixelSizeXInDegrees;
@@ -185,7 +185,7 @@ namespace tervis
 
         if (x < 0 || x >= static_cast<int32_t>(m_Size.x) || y < 0 || y >= static_cast<int32_t>(m_Size.y))
         {
-            return std::nullopt;
+            return WGS84Point3D(point.m_LongitudeInDegrees, point.m_LatitudeInDegrees);
         }
 
         int16_t height = m_Data[y * m_Size.x + x];
@@ -198,7 +198,7 @@ namespace tervis
         return result;
     }
 
-    std::optional<WGS84Point3D> SRTMData::SampleLinear(const WGS84Point2D& point) const
+    WGS84Point3D SRTMData::SampleLinear(const WGS84Point2D& point) const
     {
         double pixelX = (point.m_LongitudeInDegrees - m_BoundingBox.m_TopLeftCorner.m_LongitudeInDegrees) /
                         m_WorldFileData.PixelSizeXInDegrees;
@@ -212,7 +212,7 @@ namespace tervis
 
         if (x0 < 0 || x1 >= static_cast<int32_t>(m_Size.x) || y0 < 0 || y1 >= static_cast<int32_t>(m_Size.y))
         {
-            return std::nullopt;
+            return WGS84Point3D(point.m_LongitudeInDegrees, point.m_LatitudeInDegrees);
         }
 
         double fx = pixelX - x0;

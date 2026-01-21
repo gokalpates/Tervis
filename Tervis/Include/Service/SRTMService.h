@@ -5,6 +5,7 @@
 
 #include <Core/gceServices.h>
 
+#include "Common/SRTMSampleMode.h"
 #include "Common/SRTMData.h"
 
 namespace tervis
@@ -16,8 +17,9 @@ namespace tervis
             ~SRTMService() = default;
 
             bool LoadSRTMDataFromDisk(const std::filesystem::path& filePath);
+            WGS84Point3D Sample(const WGS84Point2D& point, SRTMSampleMode mode) const;
             const std::vector<SRTMData>& GetAllData() const;
-            void DrawSRTMBoundingBoxes();
+            void Draw() const;
 
         private:
             gce::DebugDrawService& m_DebugDrawService;

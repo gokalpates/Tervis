@@ -4,18 +4,19 @@
 
 namespace tervis
 {
-    Terrain::Terrain(gce::LoggerService& loggerService, gce::WindowService& windowService)
-        : m_LoggerService(loggerService), m_WindowService(windowService), m_SRTMData(nullptr)
+    Terrain::Terrain(gce::LoggerService& loggerService,
+                     gce::WindowService& windowService,
+                     gce::DebugDrawService& debugDrawService,
+                     SRTMService& srtmService)
+        : m_LoggerService(loggerService),
+          m_WindowService(windowService),
+          m_DebugDrawService(debugDrawService),
+          m_SRTMService(srtmService)
     {
     }
 
     Terrain::~Terrain()
     {
-    }
-
-    void Terrain::Initialize(const SRTMData* srtmData)
-    {
-        m_SRTMData = srtmData;
     }
 
     void Terrain::Traverse(gce::ICamera* camera)
@@ -28,11 +29,6 @@ namespace tervis
         TraverseRecursive(camera, rootTile, framebufferSize);
     }
 
-    const SRTMData* Terrain::GetSRTM() const
-    {
-        return m_SRTMData;
-    }
-
     const std::unordered_map<Tile, TerrainChunk>& Terrain::GetAllChunks() const
     {
         return m_Chunks;
@@ -43,25 +39,29 @@ namespace tervis
         return m_VisibleChunks;
     }
 
+    void Terrain::Draw() const
+    {
+        for (const auto& visibleChunk : m_VisibleChunks)
+        {
+            const auto& chunk = m_Chunks.at(visibleChunk);
+            chunk.Draw(m_DebugDrawService);
+        }
+    }
+
     void Terrain::TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize)
     {
-        if (!IsContainingEachOther(tile))
+        if (!ContainingEachOther(camera, tile, framebufferSize))
         {
             return;
         }
 
         constexpr uint32_t kMaximumZoomLevel = 13u;
-        constexpr double kScreenSpaceErrorThreshold = 90.0;
+        constexpr double kScreenSpaceErrorThreshold = 3.0;
 
         double screenSpaceError = ComputeScreenSpaceError(camera, tile, framebufferSize, kMaximumZoomLevel);
         if ((tile.GetZoom() == kMaximumZoomLevel) || (screenSpaceError < kScreenSpaceErrorThreshold))
         {
-            //if (!IsInRange(camera, tile, 100'000.0))
-            //{
-            //    return;
-            //}
-
-            if (TryGenerateChunk(tile))
+            if (GenerateChunk(tile))
             {
                 m_LoggerService.Info("Generated chunk. Z: {} X: {} Y: {}", tile.GetZoom(), tile.GetX(), tile.GetY());
             }
@@ -82,26 +82,6 @@ namespace tervis
         TraverseRecursive(camera, Tile(zoom, x + 1u, y), framebufferSize);
         TraverseRecursive(camera, Tile(zoom, x, y + 1u), framebufferSize);
         TraverseRecursive(camera, Tile(zoom, x + 1u, y + 1u), framebufferSize);
-    }
-
-    bool Terrain::IsContainingEachOther(const Tile& tile)
-    {
-        auto tileBoundingBox = coordinateConverter::ToWGS84BoundingBox2D(tile);
-        const auto& srtmBoundingBox = m_SRTMData->GetBoundingBox();
-
-        if (tileBoundingBox.Contains(srtmBoundingBox.m_TopLeftCorner) ||
-            tileBoundingBox.Contains(srtmBoundingBox.m_BottomRightCorner))
-        {
-            return true;
-        }
-
-        if (srtmBoundingBox.Contains(tileBoundingBox.m_TopLeftCorner) ||
-            srtmBoundingBox.Contains(tileBoundingBox.m_BottomRightCorner))
-        {
-            return true;
-        }
-
-        return false;
     }
 
     double Terrain::ComputeScreenSpaceError(gce::ICamera* camera,
@@ -147,48 +127,34 @@ namespace tervis
         return p;
     }
 
-    bool Terrain::IsInRange(gce::ICamera* camera, const Tile& tile, double rangeInMeters)
+    bool Terrain::ContainingEachOther(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize)
     {
-        const auto tileBoundingBox = coordinateConverter::ToWGS84BoundingBox2D(tile);
-
-        const auto tileCenterLongitude =
-            (tileBoundingBox.m_TopLeftCorner.m_LongitudeInDegrees + tileBoundingBox.m_BottomRightCorner.m_LongitudeInDegrees) *
-            0.5;
-        const auto tileCenterLatitude =
-            (tileBoundingBox.m_TopLeftCorner.m_LatitudeInDegrees + tileBoundingBox.m_BottomRightCorner.m_LatitudeInDegrees) *
-            0.5;
-
-        const auto tileCenterWebMercator = coordinateConverter::ToWebMercator({tileCenterLongitude, tileCenterLatitude, 0.0});
-        const auto tileCenterGL = coordinateConverter::ToGL(tileCenterWebMercator);
-
-        auto cameraHeightlessPosition = camera->GetCameraPosition();
-        cameraHeightlessPosition.y = 0.0;
-
-        auto tileToCameraDistance = glm::length(cameraHeightlessPosition - tileCenterGL);
-
-        if (tileToCameraDistance > rangeInMeters)
-        {
-            return false;
-        }
-        return true;
-    }
-
-    bool Terrain::TryGenerateChunk(const Tile& tile)
-    {
-        if (m_Chunks.contains(tile))
-        {
-            return false;
-        }
-
-        auto srtmDataBoundingBox = m_SRTMData->GetBoundingBox();
         auto tileBoundingBox = coordinateConverter::ToWGS84BoundingBox2D(tile);
 
-        if (!srtmDataBoundingBox.Contains(tileBoundingBox.m_TopLeftCorner))
+        const auto& allData = m_SRTMService.GetAllData();
+        for (const auto& srtmData : allData)
         {
-            return false;
+            const auto& srtmBoundingBox = srtmData.GetBoundingBox();
+
+            if (tileBoundingBox.Contains(srtmBoundingBox.m_TopLeftCorner) ||
+                tileBoundingBox.Contains(srtmBoundingBox.m_BottomRightCorner))
+            {
+                return true;
+            }
+
+            if (srtmBoundingBox.Contains(tileBoundingBox.m_TopLeftCorner) ||
+                srtmBoundingBox.Contains(tileBoundingBox.m_BottomRightCorner))
+            {
+                return true;
+            }
         }
-        
-        if (!srtmDataBoundingBox.Contains(tileBoundingBox.m_BottomRightCorner))
+
+        return false;
+    }
+
+    bool Terrain::GenerateChunk(const Tile& tile)
+    {
+        if (m_Chunks.contains(tile))
         {
             return false;
         }
@@ -197,14 +163,10 @@ namespace tervis
         createSettings.m_Tile = tile;
         createSettings.m_GridSize = 16u;
 
-        TerrainChunkProcessSettings processSettings;
-        processSettings.m_MaximumHeight = 9000.0;
-        processSettings.m_MinimumHeight = -4000.0;
-
         TerrainChunk chunk;
-        bool generationResult = chunk.Generate(createSettings, processSettings, m_SRTMData);
+        chunk.Generate(m_SRTMService, createSettings);
         m_Chunks.try_emplace(tile, std::move(chunk));
 
-        return generationResult;
+        return true;
     }
 }  // namespace tervis
