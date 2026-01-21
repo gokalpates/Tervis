@@ -18,7 +18,6 @@ namespace tervis
 
         private:
             void LoadSRTMData();
-            void CreateTerrainChunks();
             void DrawTerrain();
             void DrawCameraCheatPanel();
 

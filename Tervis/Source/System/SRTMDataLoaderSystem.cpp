@@ -28,7 +28,6 @@ namespace tervis
     void SRTMDataLoaderSystem::Initialize()
     {
         LoadSRTMData();
-        CreateTerrainChunks();
     }
 
     void SRTMDataLoaderSystem::Update()
@@ -52,27 +51,6 @@ namespace tervis
         }
 
         m_Terrain.Initialize(&m_SRTMData);
-    }
-
-    void SRTMDataLoaderSystem::CreateTerrainChunks()
-    {
-        uint32_t zoom = 13;
-        std::pair<uint32_t, uint32_t> rangeX;
-        std::pair<uint32_t, uint32_t> rangeY;
-
-        WGS84BoundingBox2D area;
-        area.m_TopLeftCorner = WGS84Point2D(26.182043, 38.552688);
-        area.m_BottomRightCorner = WGS84Point2D(26.309666, 38.468870);
-
-        coordinateConverter::GetTilesAtZoom(area, zoom, rangeX, rangeY);
-
-        for (uint32_t y = rangeY.first; y <= rangeY.second; y++)
-        {
-            for (uint32_t x = rangeX.first; x <= rangeX.second; x++)
-            {
-                m_Terrain.TryGenerateChunk(Tile(zoom, x, y));
-            }
-        }
     }
 
     void SRTMDataLoaderSystem::DrawTerrain()
@@ -104,7 +82,8 @@ namespace tervis
         }
 
         auto srtmBoundingBox = m_SRTMData.GetBoundingBox();
-        auto srtmTopLeftWebMercator = coordinateConverter::ToWebMercator({srtmBoundingBox.m_TopLeftCorner.m_LongitudeInDegrees, srtmBoundingBox.m_TopLeftCorner.m_LatitudeInDegrees, 0.0});
+        auto srtmTopLeftWebMercator = coordinateConverter::ToWebMercator(
+            {srtmBoundingBox.m_TopLeftCorner.m_LongitudeInDegrees, srtmBoundingBox.m_TopLeftCorner.m_LatitudeInDegrees, 0.0});
         auto srtmBottomRightWebmercator =
             coordinateConverter::ToWebMercator({srtmBoundingBox.m_BottomRightCorner.m_LongitudeInDegrees,
                                                 srtmBoundingBox.m_BottomRightCorner.m_LatitudeInDegrees, 0.0});
@@ -139,15 +118,13 @@ namespace tervis
 
             if (ImGui::Button("Go to Terrain Chunk"))
             {
-                const auto& chunks = m_Terrain.GetAllChunks();
+                auto srtmBoundingBox = m_SRTMData.GetBoundingBox();
+                auto srtmTopLeftWebMercator =
+                    coordinateConverter::ToWebMercator({srtmBoundingBox.m_TopLeftCorner.m_LongitudeInDegrees,
+                                                        srtmBoundingBox.m_TopLeftCorner.m_LatitudeInDegrees, 0.0});
+                auto srtmTopLeftGL = coordinateConverter::ToGL(srtmTopLeftWebMercator);
 
-                auto boundingBoxWgs84 = coordinateConverter::ToWGS84BoundingBox2D(chunks.begin()->first);
-                auto sample = m_SRTMData.TrySample(boundingBoxWgs84.m_TopLeftCorner, SRTMData::SampleMode::Bilinear);
-                auto topLeftWebMercator = coordinateConverter::ToWebMercator(sample.value());
-                auto topLeftGL = coordinateConverter::ToGL(topLeftWebMercator);
-                topLeftGL.y = -500.0;
-
-                activeCamera->SetCameraPosition(topLeftGL);
+                activeCamera->SetCameraPosition(srtmTopLeftGL);
             }
 
             ImGui::End();
