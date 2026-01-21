@@ -1,5 +1,8 @@
 #include "System/SRTMDataLoaderSystem.h"
 
+#include <filesystem>
+#include <regex>
+
 #include <imgui.h>
 
 #include <Feature/Camera/EditorCamera.h>
@@ -37,9 +40,28 @@ namespace tervis
 
     void SRTMDataLoaderSystem::LoadSRTMData()
     {
-        if (!m_SRTMData.LoadSRTMDataFromDisk(m_PathService.GetProjectDirectory() / "ClientAsset/SRTM/srtm_42_05"))
+        std::vector<std::filesystem::path> srtmDataPaths;
+
+        std::regex pattern(R"(srtm_\d+_\d+\.tif)");
+        auto directory = m_PathService.GetProjectDirectory() / "ClientAsset" / "SRTM";
+
+        for (const auto& entry : std::filesystem::directory_iterator(directory))
         {
-            m_LoggerService.Info("Could not load SRTM data.");
+            if (!entry.is_regular_file())
+            {
+                continue;
+            }
+
+            const std::string filename = entry.path().filename().string();
+
+            if (std::regex_match(filename, pattern))
+            {
+                auto pathWithoutExtension = entry.path();
+                pathWithoutExtension.replace_extension();
+
+                m_LoggerService.Info("Found {}", pathWithoutExtension.string());
+                srtmDataPaths.push_back(pathWithoutExtension);
+            }
         }
     }
 
