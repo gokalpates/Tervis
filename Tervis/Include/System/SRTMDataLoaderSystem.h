@@ -2,7 +2,6 @@
 #include <Core/gceServices.h>
 
 #include "Common/SRTMData.h"
-#include "Common/Terrain.h"
 
 namespace tervis
 {
@@ -18,18 +17,10 @@ namespace tervis
 
         private:
             void LoadSRTMData();
-            void DrawTerrain();
-            void DrawCameraCheatPanel();
 
             gce::LoggerService& m_LoggerService;
             gce::PathService& m_PathService;
-            gce::ResourceManagerService& m_ResourceManagerService;
-            gce::GraphicsService& m_GraphicsService;
-            gce::DebugDrawService& m_DebugDrawService;
-            gce::CameraService& m_CameraService;
-            gce::SimulationStateService& m_SimulationStateService;
 
             SRTMData m_SRTMData;
-            Terrain m_Terrain;
     };
 }  // namespace tervis
