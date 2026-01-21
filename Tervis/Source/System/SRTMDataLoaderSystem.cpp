@@ -11,11 +11,12 @@
 
 namespace tervis
 {
-    SRTMDataLoaderSystem::SRTMDataLoaderSystem(gce::Services& services)
+    SRTMDataLoaderSystem::SRTMDataLoaderSystem(gce::Services& services, ClientServices& clientServices)
         : m_LoggerService(services.GetLoggerService()),
           m_PathService(services.GetPathService()),
           m_DebugDrawService(services.GetDebugDrawService()),
-          m_CameraService(services.GetCameraService())
+          m_CameraService(services.GetCameraService()),
+          m_SRTMService(clientServices.GetSRTMDataService())
     {
     }
 
@@ -31,7 +32,8 @@ namespace tervis
     void SRTMDataLoaderSystem::Update()
     {
         DrawSRTMCameraNavigationPanel();
-        DrawSRTMBoundingBoxes();
+
+        m_SRTMService.DrawSRTMBoundingBoxes();
     }
 
     void SRTMDataLoaderSystem::Shutdown()
@@ -40,8 +42,6 @@ namespace tervis
 
     void SRTMDataLoaderSystem::LoadSRTMData()
     {
-        std::vector<std::filesystem::path> srtmDataPaths;
-
         std::regex pattern(R"(srtm_\d+_\d+\.tif)");
         auto directory = m_PathService.GetProjectDirectory() / "ClientAsset" / "SRTM";
 
@@ -60,14 +60,10 @@ namespace tervis
                 pathWithoutExtension.replace_extension();
 
                 m_LoggerService.Info("Found {}", pathWithoutExtension.string());
-                srtmDataPaths.push_back(pathWithoutExtension);
+
+                m_SRTMService.LoadSRTMDataFromDisk(pathWithoutExtension);
             }
         }
-    }
-
-    void SRTMDataLoaderSystem::DrawSRTMBoundingBoxes()
-    {
-        m_SRTMData.DrawBoundingBox(m_DebugDrawService);
     }
 
     void SRTMDataLoaderSystem::DrawSRTMCameraNavigationPanel()
@@ -79,7 +75,7 @@ namespace tervis
 
             if (ImGui::Button("Go to Data"))
             {
-                auto srtmBoundingBox = m_SRTMData.GetBoundingBox();
+                auto srtmBoundingBox = m_SRTMService.GetAllData().front().GetBoundingBox();
                 auto topLeftWebMercator =
                     coordinateConverter::ToWebMercator({srtmBoundingBox.m_TopLeftCorner.m_LongitudeInDegrees,
                                                         srtmBoundingBox.m_TopLeftCorner.m_LatitudeInDegrees, 0.0});

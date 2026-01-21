@@ -17,7 +17,7 @@ add_executable(Tervis
  "Include/Common/WorldFileData.h"
  "Include/Rendering/TervisRenderer.h"
  "Include/Service/ClientServices.h"
- "Include/Service/SRTMDataService.h"
+ "Include/Service/SRTMService.h"
  "Include/System/SRTMDataLoaderSystem.h"
 
  "Source/Common/Tile.cpp"
@@ -25,7 +25,7 @@ add_executable(Tervis
  "Source/Common/TerrainChunk.cpp"
  "Source/Rendering/TervisRenderer.cpp"
  "Source/Service/ClientServices.cpp"
- "Source/Service/SRTMDataService.cpp"
+ "Source/Service/SRTMService.cpp"
  "Source/System/SRTMDataLoaderSystem.cpp"
 
  "Source/Tervis.cpp"

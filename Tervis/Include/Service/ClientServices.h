@@ -1,21 +1,23 @@
 #pragma once
 
-#include "Service/SRTMDataService.h"
+#include <Core/gceServices.h>
+
+#include "Service/SRTMService.h"
 
 namespace tervis
 {
     class ClientServices
     {
         public:
-            ClientServices();
+            ClientServices(gce::Services& services);
             ~ClientServices();
 
             void Initialize();
             void Shutdown();
 
-            SRTMDataService& GetSRTMDataService();
+            SRTMService& GetSRTMDataService();
 
         private:
-            SRTMDataService m_SRTMDataService;
+            SRTMService m_SRTMDataService;
     };
 }  // namespace tervis

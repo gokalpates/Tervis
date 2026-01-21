@@ -1,14 +1,14 @@
 #include <Core/gceISystem.h>
 #include <Core/gceServices.h>
 
-#include "Common/SRTMData.h"
+#include "Service/ClientServices.h"
 
 namespace tervis
 {
     class SRTMDataLoaderSystem : public gce::ISystem
     {
         public:
-            SRTMDataLoaderSystem(gce::Services& services);
+            SRTMDataLoaderSystem(gce::Services& services, ClientServices& clientServices);
             ~SRTMDataLoaderSystem() override;
 
             void Initialize() override;
@@ -17,7 +17,6 @@ namespace tervis
 
         private:
             void LoadSRTMData();
-            void DrawSRTMBoundingBoxes();
             void DrawSRTMCameraNavigationPanel();
 
             gce::LoggerService& m_LoggerService;
@@ -25,6 +24,6 @@ namespace tervis
             gce::DebugDrawService& m_DebugDrawService;
             gce::CameraService& m_CameraService;
 
-            SRTMData m_SRTMData;
+            SRTMService& m_SRTMService;
     };
 }  // namespace tervis
