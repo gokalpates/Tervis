@@ -4,7 +4,8 @@
 
 namespace tervis
 {
-    Terrain::Terrain(gce::LoggerService& loggerService) : m_LoggerService(loggerService), m_SRTMData(nullptr)
+    Terrain::Terrain(gce::LoggerService& loggerService, gce::WindowService& windowService)
+        : m_LoggerService(loggerService), m_WindowService(windowService), m_SRTMData(nullptr)
     {
     }
 
@@ -22,7 +23,9 @@ namespace tervis
         m_VisibleChunks.clear();
 
         const Tile rootTile = Tile(0u, 0u, 0u);
-        TraverseRecursive(camera, rootTile);
+        const glm::ivec2 framebufferSize = m_WindowService.GetFramebufferSize();
+
+        TraverseRecursive(camera, rootTile, framebufferSize);
     }
 
     const SRTMData* Terrain::GetSRTM() const
@@ -40,20 +43,23 @@ namespace tervis
         return m_VisibleChunks;
     }
 
-    void Terrain::TraverseRecursive(gce::ICamera* camera, const Tile& tile)
+    void Terrain::TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize)
     {
         if (!IsContainingEachOther(tile))
         {
             return;
         }
 
-        constexpr uint32_t maximumZoomLevel = 13u;
-        if (tile.GetZoom() == maximumZoomLevel)
+        constexpr uint32_t kMaximumZoomLevel = 13u;
+        constexpr double kScreenSpaceErrorThreshold = 90.0;
+
+        double screenSpaceError = ComputeScreenSpaceError(camera, tile, framebufferSize, kMaximumZoomLevel);
+        if ((tile.GetZoom() == kMaximumZoomLevel) || (screenSpaceError < kScreenSpaceErrorThreshold))
         {
-            if (!IsInRange(camera, tile, 40'000.0))
-            {
-                return;
-            }
+            //if (!IsInRange(camera, tile, 100'000.0))
+            //{
+            //    return;
+            //}
 
             if (TryGenerateChunk(tile))
             {
@@ -72,10 +78,10 @@ namespace tervis
         auto x = tile.GetX() * 2u;
         auto y = tile.GetY() * 2u;
 
-        TraverseRecursive(camera, Tile(zoom, x, y));
-        TraverseRecursive(camera, Tile(zoom, x + 1u, y));
-        TraverseRecursive(camera, Tile(zoom, x, y + 1u));
-        TraverseRecursive(camera, Tile(zoom, x + 1u, y + 1u));
+        TraverseRecursive(camera, Tile(zoom, x, y), framebufferSize);
+        TraverseRecursive(camera, Tile(zoom, x + 1u, y), framebufferSize);
+        TraverseRecursive(camera, Tile(zoom, x, y + 1u), framebufferSize);
+        TraverseRecursive(camera, Tile(zoom, x + 1u, y + 1u), framebufferSize);
     }
 
     bool Terrain::IsContainingEachOther(const Tile& tile)
@@ -96,6 +102,49 @@ namespace tervis
         }
 
         return false;
+    }
+
+    double Terrain::ComputeScreenSpaceError(gce::ICamera* camera,
+                                            const Tile& tile,
+                                            const glm::ivec2& framebufferSize,
+                                            uint32_t maxZoomLevel)
+    {
+        const auto tileBoundingBox = coordinateConverter::ToWGS84BoundingBox2D(tile);
+
+        // Center
+        const auto tileCenterLongitude =
+            (tileBoundingBox.m_TopLeftCorner.m_LongitudeInDegrees + tileBoundingBox.m_BottomRightCorner.m_LongitudeInDegrees) *
+            0.5;
+        const auto tileCenterLatitude =
+            (tileBoundingBox.m_TopLeftCorner.m_LatitudeInDegrees + tileBoundingBox.m_BottomRightCorner.m_LatitudeInDegrees) *
+            0.5;
+
+        const auto tileCenterWebMercator = coordinateConverter::ToWebMercator({tileCenterLongitude, tileCenterLatitude, 0.0});
+        const auto tileCenterGL = coordinateConverter::ToGL(tileCenterWebMercator);
+
+        // Top Left
+        const auto tileTopLeftWebMercator = coordinateConverter::ToWebMercator(
+            {tileBoundingBox.m_TopLeftCorner.m_LongitudeInDegrees, tileBoundingBox.m_TopLeftCorner.m_LatitudeInDegrees, 0.0});
+        const auto tileTopLeftGL = coordinateConverter::ToGL(tileTopLeftWebMercator);
+
+        // Formula
+        const auto radius = glm::length(tileTopLeftGL - tileCenterGL);
+        auto geometricError = (2.0 * radius) / (16u - 1u);
+
+        if (tile.GetZoom() == maxZoomLevel)
+        {
+            geometricError = 0.0;
+        }
+
+        const auto screenHeight = static_cast<double>(framebufferSize.y);
+        const auto viewPosition = camera->GetCameraPosition();
+        const auto viewDirection = camera->GetCameraDirection();
+        const auto viewFov = glm::radians(camera->GetCameraFov());
+
+        const auto d = glm::max(glm::dot(tileCenterGL - viewPosition, viewDirection) - radius, 0.0001);
+        const auto p = (geometricError * screenHeight) / (2.0 * d * glm::tan(viewFov * 0.5));
+
+        return p;
     }
 
     bool Terrain::IsInRange(gce::ICamera* camera, const Tile& tile, double rangeInMeters)
@@ -138,7 +187,7 @@ namespace tervis
         {
             return false;
         }
-
+        
         if (!srtmDataBoundingBox.Contains(tileBoundingBox.m_BottomRightCorner))
         {
             return false;

@@ -17,7 +17,7 @@ namespace tervis
           m_DebugDrawService(services.GetDebugDrawService()),
           m_CameraService(services.GetCameraService()),
           m_SimulationStateService(services.GetSimulationStateService()),
-          m_Terrain(services.GetLoggerService())
+          m_Terrain(services.GetLoggerService(), services.GetWindowService())
     {
     }
 
@@ -89,7 +89,7 @@ namespace tervis
             const auto& chunk = allChunks.at(visibleChunk);
 
             m_DebugDrawService.BeginPoints();
-            
+
             const auto& mesh = chunk.GetMesh();
             for (auto& vertex : mesh)
             {
@@ -102,6 +102,19 @@ namespace tervis
             m_DebugDrawService.SetColor(lineColor);
             m_DebugDrawService.DrawAlignedBox(boundingBox.m_Minimum, boundingBox.m_Maximum);
         }
+
+        auto srtmBoundingBox = m_SRTMData.GetBoundingBox();
+        auto srtmTopLeftWebMercator = coordinateConverter::ToWebMercator({srtmBoundingBox.m_TopLeftCorner.m_LongitudeInDegrees, srtmBoundingBox.m_TopLeftCorner.m_LatitudeInDegrees, 0.0});
+        auto srtmBottomRightWebmercator =
+            coordinateConverter::ToWebMercator({srtmBoundingBox.m_BottomRightCorner.m_LongitudeInDegrees,
+                                                srtmBoundingBox.m_BottomRightCorner.m_LatitudeInDegrees, 0.0});
+
+        auto srtmTopLeftGL = coordinateConverter::ToGL(srtmTopLeftWebMercator);
+        auto srtmBottomRightGL = coordinateConverter::ToGL(srtmBottomRightWebmercator);
+        m_DebugDrawService.SetColor(glm::vec4(1.0, 1.0, 0.0, 1.0));
+        m_DebugDrawService.SetSize(10.f);
+        m_DebugDrawService.DrawAlignedBox(srtmTopLeftGL, srtmBottomRightGL);
+        m_DebugDrawService.SetSize(1.f);
     }
 
     void SRTMDataLoaderSystem::DrawCameraCheatPanel()
