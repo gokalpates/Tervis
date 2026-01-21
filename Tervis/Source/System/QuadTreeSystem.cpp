@@ -1,0 +1,133 @@
+#include "System/QuadTreeSystem.h"
+
+#include "Common/CoordinateConverter.h"
+
+namespace tervis
+{
+    QuadTreeSystem::QuadTreeSystem(gce::Services& services)
+        : m_CameraService(services.GetCameraService()),
+          m_DebugDrawService(services.GetDebugDrawService()),
+          m_WindowService(services.GetWindowService())
+    {
+    }
+
+    QuadTreeSystem::~QuadTreeSystem()
+    {
+    }
+
+    void QuadTreeSystem::Initialize()
+    {
+    }
+
+    void QuadTreeSystem::Update()
+    {
+        Traverse();
+        DrawTiles();
+    }
+
+    void QuadTreeSystem::Shutdown()
+    {
+    }
+
+    void QuadTreeSystem::DrawTiles() const
+    {
+        constexpr glm::vec4 red = glm::vec4(1.f, 0.f, 0.f, 1.f);
+        constexpr glm::vec4 blue = glm::vec4(0.f, 0.f, 1.f, 1.f);
+        m_DebugDrawService.SetColor(red);
+        m_DebugDrawService.SetSize(5.f);
+
+        for (const auto& tile : m_VisibleTiles)
+        {
+            if (tile.GetZoom() >= 24u)
+            {
+                m_DebugDrawService.SetColor(blue);
+            }
+            else
+            {
+                m_DebugDrawService.SetColor(red);
+            }
+
+            auto tileBoundingBox = coordinateConverter::ToWGS84BoundingBox2D(tile);
+
+            const auto& topLeftWgs84 = tileBoundingBox.m_TopLeftCorner;
+            const auto& bottomRightWgs84 = tileBoundingBox.m_BottomRightCorner;
+
+            const auto topLeftWebMercator = coordinateConverter::ToWebMercator(
+                WGS84Point3D(topLeftWgs84.m_LongitudeInDegrees, topLeftWgs84.m_LatitudeInDegrees));
+            const auto bottomRightWebMercator = coordinateConverter::ToWebMercator(
+                WGS84Point3D(bottomRightWgs84.m_LongitudeInDegrees, bottomRightWgs84.m_LatitudeInDegrees));
+
+            const auto topLeftGL = coordinateConverter::ToGL(topLeftWebMercator);
+            const auto bottomRightGL = coordinateConverter::ToGL(bottomRightWebMercator);
+
+            m_DebugDrawService.DrawAlignedBox(topLeftGL, bottomRightGL);
+        }
+    }
+
+    void QuadTreeSystem::Traverse()
+    {
+        gce::ICamera* camera = m_CameraService.GetActiveCamera();
+        const Tile rootTile = Tile(0u, 0u, 0u);
+        const glm::ivec2 framebufferSize = m_WindowService.GetFramebufferSize();
+
+        m_VisibleTiles.clear();
+
+        TraverseRecursive(camera, rootTile, framebufferSize);
+    }
+
+    void QuadTreeSystem::TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize)
+    {
+        constexpr uint32_t kMaxZoomLevel = 24u;
+        constexpr double kSSEThreshold = 1000.0;
+
+        double sse = ComputeSSE(camera, tile, framebufferSize);
+        
+        if ((tile.GetZoom() == kMaxZoomLevel) || (sse < kSSEThreshold))
+        {
+            m_VisibleTiles.push_back(tile);
+            return;
+        }
+
+        auto zoom = tile.GetZoom() + 1u;
+        auto x = tile.GetX() * 2u;
+        auto y = tile.GetY() * 2u;
+
+        TraverseRecursive(camera, Tile(zoom, x, y), framebufferSize);
+        TraverseRecursive(camera, Tile(zoom, x + 1u, y), framebufferSize);
+        TraverseRecursive(camera, Tile(zoom, x, y + 1u), framebufferSize);
+        TraverseRecursive(camera, Tile(zoom, x + 1u, y + 1u), framebufferSize);
+
+        return;
+    }
+
+    double QuadTreeSystem::ComputeSSE(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize) const
+    {
+        auto bbox = coordinateConverter::ToWGS84BoundingBox2D(tile);
+
+        double lon = (bbox.m_TopLeftCorner.m_LongitudeInDegrees + bbox.m_BottomRightCorner.m_LongitudeInDegrees) * 0.5;
+        double lat = (bbox.m_TopLeftCorner.m_LatitudeInDegrees + bbox.m_BottomRightCorner.m_LatitudeInDegrees) * 0.5;
+
+        auto centerWM = coordinateConverter::ToWebMercator({lon, lat, 0.0});
+        auto centerGL = coordinateConverter::ToGL(centerWM);
+
+        auto tlWM = coordinateConverter::ToWebMercator(
+            {bbox.m_TopLeftCorner.m_LongitudeInDegrees, bbox.m_TopLeftCorner.m_LatitudeInDegrees, 0.0});
+        auto tlGL = coordinateConverter::ToGL(tlWM);
+
+        double radius = glm::length(tlGL - centerGL);
+
+        // geometric error: tile width at this zoom
+        double tileWorldSize = 2.0 * radius;
+        double geometricError = tileWorldSize * 0.5;
+
+        double screenHeight = framebufferSize.y;
+        double distance = glm::length(centerGL - camera->GetCameraPosition());
+        distance = glm::max(distance - radius, 0.0001);
+
+        double fov = glm::radians(camera->GetCameraFov());
+
+        double sse = (geometricError * screenHeight) / (2.0 * distance * std::tan(fov * 0.5));
+
+        return sse;
+    }
+}  // namespace tervis

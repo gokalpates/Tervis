@@ -5,6 +5,7 @@
 
 #include "System/SRTMDataLoaderSystem.h"
 #include "System/TerrainUpdateSystem.h"
+#include "System/QuadTreeSystem.h"
 
 namespace tervis
 {
@@ -17,8 +18,10 @@ namespace tervis
 
                 SetRenderer(std::make_unique<TervisRenderer>(engineServices));
 
-                AddSystem(std::make_unique<SRTMDataLoaderSystem>(engineServices, m_ClientServices));
-                AddSystem(std::make_unique<TerrainUpdateSystem>(engineServices, m_ClientServices));
+                //AddSystem(std::make_unique<SRTMDataLoaderSystem>(engineServices, m_ClientServices));
+                //AddSystem(std::make_unique<TerrainUpdateSystem>(engineServices, m_ClientServices));
+
+                AddSystem(std::make_unique<QuadTreeSystem>(engineServices));
             }
 
             ~Tervis() override

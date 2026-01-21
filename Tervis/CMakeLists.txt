@@ -29,7 +29,7 @@ add_executable(Tervis
  "Source/System/SRTMDataLoaderSystem.cpp"
 
  "Source/Tervis.cpp"
- "Include/Common/Terrain.h" "Source/Common/Terrain.cpp" "Include/System/TerrainUpdateSystem.h" "Source/System/TerrainUpdateSystem.cpp" "Include/Common/SRTMSampleMode.h")
+ "Include/Common/Terrain.h" "Source/Common/Terrain.cpp" "Include/System/TerrainUpdateSystem.h" "Source/System/TerrainUpdateSystem.cpp" "Include/Common/SRTMSampleMode.h" "Include/System/QuadTreeSystem.h" "Source/System/QuadTreeSystem.cpp")
 
 target_include_directories (Tervis PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
 
