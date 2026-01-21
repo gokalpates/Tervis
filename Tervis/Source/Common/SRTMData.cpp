@@ -62,10 +62,8 @@ namespace tervis
 
         constexpr glm::vec4 yellow = glm::vec4(1.f, 1.f, 0.f, 1.f);
 
-        debugDrawService.SetSize(10.f);
         debugDrawService.SetColor(yellow);
         debugDrawService.DrawAlignedBox(topLeftGL, bottomRightGL);
-        debugDrawService.SetSize(1.f);
     }
 
     bool SRTMData::LoadSRTMDataFromDisk(const std::filesystem::path& filePath)
