@@ -32,8 +32,6 @@ namespace tervis
     void SRTMDataLoaderSystem::Update()
     {
         DrawSRTMCameraNavigationPanel();
-
-        m_SRTMService.Draw();
     }
 
     void SRTMDataLoaderSystem::Shutdown()

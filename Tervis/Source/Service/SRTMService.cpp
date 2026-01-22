@@ -38,12 +38,4 @@ namespace tervis
     {
         return m_SRTMData;
     }
-
-    void SRTMService::Draw() const
-    {
-        for (auto& srtmData : m_SRTMData)
-        {
-            srtmData.Draw(m_DebugDrawService);
-        }
-    }
 }  // namespace tervis

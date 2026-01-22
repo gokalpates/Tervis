@@ -39,15 +39,6 @@ namespace tervis
         return m_VisibleChunks;
     }
 
-    void Terrain::Draw() const
-    {
-        for (const auto& visibleChunk : m_VisibleChunks)
-        {
-            const auto& chunk = m_Chunks.at(visibleChunk);
-            chunk.Draw(m_DebugDrawService);
-        }
-    }
-
     void Terrain::TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize)
     {
         if (!ContainingEachOther(camera, tile, framebufferSize))
@@ -159,12 +150,8 @@ namespace tervis
             return false;
         }
 
-        TerrainChunkCreateSettings createSettings;
-        createSettings.m_Tile = tile;
-        createSettings.m_GridSize = 16u;
-
         TerrainChunk chunk;
-        chunk.Generate(m_SRTMService, createSettings);
+        chunk.Generate(m_SRTMService, tile, 32u);
         m_Chunks.try_emplace(tile, std::move(chunk));
 
         return true;

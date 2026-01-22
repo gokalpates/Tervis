@@ -62,25 +62,4 @@ namespace tervis
     {
         return m_BoundingBox;
     }
-
-    void TerrainChunk::Draw(gce::DebugDrawService& debugDrawService) const
-    {
-        constexpr auto red = glm::vec4(1.f, 0.f, 0.f, 1.f);
-        constexpr auto green = glm::vec4(0.f, 1.f, 0.f, 1.f);
-        constexpr auto white = glm::vec4(1.f);
-
-        debugDrawService.BeginPoints();
-        for (auto& vertex : m_TerrainChunkVertices)
-        {
-            if (vertex.y > 0.f)
-            {
-                debugDrawService.Vertex(vertex, 10.f, green);
-            }
-        }
-        debugDrawService.End();
-
-        debugDrawService.SetColor(red);
-        debugDrawService.DrawAlignedBox(m_BoundingBox.m_Minimum, m_BoundingBox.m_Maximum);
-        debugDrawService.SetColor(white);
-    }
 }  // namespace tervis

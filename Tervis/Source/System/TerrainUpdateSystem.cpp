@@ -23,7 +23,6 @@ namespace tervis
     {
         gce::ICamera* camera = m_CameraService.GetActiveCamera();
         m_Terrain.Traverse(camera);
-        m_Terrain.Draw();
     }
 
     void TerrainUpdateSystem::Shutdown()

@@ -34,20 +34,11 @@ namespace tervis
     void QuadTreeSystem::DrawTiles() const
     {
         constexpr glm::vec4 red = glm::vec4(1.f, 0.f, 0.f, 1.f);
-        constexpr glm::vec4 blue = glm::vec4(0.f, 0.f, 1.f, 1.f);
+        m_DebugDrawService.SetColor(red);
         m_DebugDrawService.SetSize(5.f);
 
         for (const auto& tile : m_VisibleTiles)
         {
-            if (tile.GetZoom() == m_MaxZoomLevel)
-            {
-                m_DebugDrawService.SetColor(blue);
-            }
-            else
-            {
-                m_DebugDrawService.SetColor(red);
-            }
-
             auto tileBoundingBox = coordinateConverter::ToWGS84BoundingBox2D(tile);
 
             const auto& topLeftWgs84 = tileBoundingBox.m_TopLeftCorner;

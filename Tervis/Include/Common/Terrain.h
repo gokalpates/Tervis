@@ -25,7 +25,6 @@ namespace tervis
             bool GenerateChunk(const Tile& tile);
             const std::unordered_map<Tile, TerrainChunk>& GetAllChunks() const;
             const std::vector<Tile>& GetVisibleChunks() const;
-            void Draw() const;
 
         private:
             void TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize);

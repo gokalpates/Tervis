@@ -29,7 +29,6 @@ namespace tervis
             const WGS84BoundingBox2D& GetBoundingBox() const;
 
             WGS84Point3D Sample(const WGS84Point2D& point, SRTMSampleMode mode) const;
-            void Draw(gce::DebugDrawService& debugDrawService) const;
 
         private:
             bool LoadWorldFileData(const std::filesystem::path& filePath);
