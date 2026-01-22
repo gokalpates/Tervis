@@ -22,6 +22,7 @@ namespace tervis
 
             void Traverse();
             void TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize);
+            bool IsTileInFrontOfCamera(gce::ICamera* camera, const Tile& tile) const;
             double ComputeSSE(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize) const;
 
             gce::CameraService& m_CameraService;
