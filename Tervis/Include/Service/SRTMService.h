@@ -19,7 +19,6 @@ namespace tervis
             bool LoadSRTMDataFromDisk(const std::filesystem::path& filePath);
             WGS84Point3D Sample(const WGS84Point2D& point, SRTMSampleMode mode) const;
             const std::vector<SRTMData>& GetAllData() const;
-            void Draw() const;
 
         private:
             gce::DebugDrawService& m_DebugDrawService;

@@ -31,7 +31,7 @@ namespace tervis
             }
         }
 
-        return WGS84Point3D(point.m_LongitudeInDegrees, point.m_LatitudeInDegrees);
+        return WGS84Point3D(point.m_LongitudeInDegrees, point.m_LatitudeInDegrees, -32768.0);
     }
 
     const std::vector<SRTMData>& SRTMService::GetAllData() const
