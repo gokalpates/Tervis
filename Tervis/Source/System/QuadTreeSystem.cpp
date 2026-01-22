@@ -7,7 +7,9 @@ namespace tervis
     QuadTreeSystem::QuadTreeSystem(gce::Services& services)
         : m_CameraService(services.GetCameraService()),
           m_DebugDrawService(services.GetDebugDrawService()),
-          m_WindowService(services.GetWindowService())
+          m_WindowService(services.GetWindowService()),
+          m_MaxZoomLevel(24u),
+          m_SSEThreshold(1000.0)
     {
     }
 
@@ -32,21 +34,11 @@ namespace tervis
     void QuadTreeSystem::DrawTiles() const
     {
         constexpr glm::vec4 red = glm::vec4(1.f, 0.f, 0.f, 1.f);
-        constexpr glm::vec4 blue = glm::vec4(0.f, 0.f, 1.f, 1.f);
         m_DebugDrawService.SetColor(red);
         m_DebugDrawService.SetSize(5.f);
 
         for (const auto& tile : m_VisibleTiles)
         {
-            if (tile.GetZoom() >= 24u)
-            {
-                m_DebugDrawService.SetColor(blue);
-            }
-            else
-            {
-                m_DebugDrawService.SetColor(red);
-            }
-
             auto tileBoundingBox = coordinateConverter::ToWGS84BoundingBox2D(tile);
 
             const auto& topLeftWgs84 = tileBoundingBox.m_TopLeftCorner;
@@ -77,12 +69,8 @@ namespace tervis
 
     void QuadTreeSystem::TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize)
     {
-        constexpr uint32_t kMaxZoomLevel = 24u;
-        constexpr double kSSEThreshold = 1000.0;
-
         double sse = ComputeSSE(camera, tile, framebufferSize);
-
-        if ((tile.GetZoom() == kMaxZoomLevel) || (sse < kSSEThreshold))
+        if ((tile.GetZoom() == m_MaxZoomLevel) || (sse < m_SSEThreshold))
         {
             m_VisibleTiles.push_back(tile);
             return;
@@ -119,7 +107,7 @@ namespace tervis
         auto tileTopLeftGL = coordinateConverter::ToGL(tileTopLeftWebMercator);
 
         double tileRadius = glm::length(tileTopLeftGL - tileCenterGL);
-        
+
         double geometricError = tileRadius;
         double screenHeight = framebufferSize.y;
         double distance = glm::length(tileCenterGL - camera->GetCameraPosition());

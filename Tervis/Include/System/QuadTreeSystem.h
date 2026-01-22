@@ -18,16 +18,18 @@ namespace tervis
             void Shutdown() override;
 
         private:
-            gce::CameraService& m_CameraService;
-            gce::DebugDrawService& m_DebugDrawService;
-            gce::WindowService& m_WindowService;
-
-            std::vector<Tile> m_VisibleTiles;
-
             void DrawTiles() const;
 
             void Traverse();
             void TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize);
             double ComputeSSE(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize) const;
+
+            gce::CameraService& m_CameraService;
+            gce::DebugDrawService& m_DebugDrawService;
+            gce::WindowService& m_WindowService;
+
+            std::vector<Tile> m_VisibleTiles;
+            const uint32_t m_MaxZoomLevel;
+            const double m_SSEThreshold;
     };
 }  // namespace tervis
