@@ -81,7 +81,7 @@ namespace tervis
         constexpr double kSSEThreshold = 1000.0;
 
         double sse = ComputeSSE(camera, tile, framebufferSize);
-        
+
         if ((tile.GetZoom() == kMaxZoomLevel) || (sse < kSSEThreshold))
         {
             m_VisibleTiles.push_back(tile);
@@ -102,32 +102,30 @@ namespace tervis
 
     double QuadTreeSystem::ComputeSSE(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize) const
     {
-        auto bbox = coordinateConverter::ToWGS84BoundingBox2D(tile);
+        auto tileBoundingBox = coordinateConverter::ToWGS84BoundingBox2D(tile);
 
-        double lon = (bbox.m_TopLeftCorner.m_LongitudeInDegrees + bbox.m_BottomRightCorner.m_LongitudeInDegrees) * 0.5;
-        double lat = (bbox.m_TopLeftCorner.m_LatitudeInDegrees + bbox.m_BottomRightCorner.m_LatitudeInDegrees) * 0.5;
+        double tileCenterLongitude =
+            (tileBoundingBox.m_TopLeftCorner.m_LongitudeInDegrees + tileBoundingBox.m_BottomRightCorner.m_LongitudeInDegrees) *
+            0.5;
+        double tileCenterLatitude =
+            (tileBoundingBox.m_TopLeftCorner.m_LatitudeInDegrees + tileBoundingBox.m_BottomRightCorner.m_LatitudeInDegrees) *
+            0.5;
 
-        auto centerWM = coordinateConverter::ToWebMercator({lon, lat, 0.0});
-        auto centerGL = coordinateConverter::ToGL(centerWM);
+        auto tileCenterWebMercator = coordinateConverter::ToWebMercator({tileCenterLongitude, tileCenterLatitude, 0.0});
+        auto tileCenterGL = coordinateConverter::ToGL(tileCenterWebMercator);
 
-        auto tlWM = coordinateConverter::ToWebMercator(
-            {bbox.m_TopLeftCorner.m_LongitudeInDegrees, bbox.m_TopLeftCorner.m_LatitudeInDegrees, 0.0});
-        auto tlGL = coordinateConverter::ToGL(tlWM);
+        auto tileTopLeftWebMercator = coordinateConverter::ToWebMercator(
+            {tileBoundingBox.m_TopLeftCorner.m_LongitudeInDegrees, tileBoundingBox.m_TopLeftCorner.m_LatitudeInDegrees, 0.0});
+        auto tileTopLeftGL = coordinateConverter::ToGL(tileTopLeftWebMercator);
 
-        double radius = glm::length(tlGL - centerGL);
-
-        // geometric error: tile width at this zoom
-        double tileWorldSize = 2.0 * radius;
-        double geometricError = tileWorldSize * 0.5;
-
+        double tileRadius = glm::length(tileTopLeftGL - tileCenterGL);
+        
+        double geometricError = tileRadius;
         double screenHeight = framebufferSize.y;
-        double distance = glm::length(centerGL - camera->GetCameraPosition());
-        distance = glm::max(distance - radius, 0.0001);
-
+        double distance = glm::length(tileCenterGL - camera->GetCameraPosition());
+        distance = glm::max(distance - tileRadius, 0.0001);
         double fov = glm::radians(camera->GetCameraFov());
 
-        double sse = (geometricError * screenHeight) / (2.0 * distance * std::tan(fov * 0.5));
-
-        return sse;
+        return (geometricError * screenHeight) / (2.0 * distance * std::tan(fov * 0.5));
     }
 }  // namespace tervis
