@@ -12,7 +12,7 @@ add_executable(Tervis
  "Include/Common/SRTMData.h"
  
  "Include/Common/TerrainChunk.h"
- "Include/Common/TerrainChunkCreateSettings.h"
+ 
  
  "Include/Common/WorldFileData.h"
  "Include/Rendering/TervisRenderer.h"
