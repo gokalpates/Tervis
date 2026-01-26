@@ -18,8 +18,6 @@ namespace tervis
             ~ChunkCacheService();
 
             const std::unordered_map<Tile, TerrainChunk>& GetChunks() const;
-            void ClearChunks();
-            void ReserveChunks(size_t size);
             void EvictCache();
 
             void TryGenerateOrTouchChunk(const Tile& tile, uint32_t gridSize);

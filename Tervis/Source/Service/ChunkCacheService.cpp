@@ -19,18 +19,6 @@ namespace tervis
         return m_Chunks;
     }
 
-    void ChunkCacheService::ClearChunks()
-    {
-        m_Chunks.clear();
-        m_ChunkLastTouchs.clear();
-    }
-
-    void ChunkCacheService::ReserveChunks(size_t size)
-    {
-        m_Chunks.reserve(size);
-        m_Chunks.reserve(size);
-    }
-
     void ChunkCacheService::EvictCache()
     {
         uint64_t currentFrame = m_StatisticsService.GetFrameCount();
