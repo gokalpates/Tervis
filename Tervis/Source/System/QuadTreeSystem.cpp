@@ -10,7 +10,8 @@ namespace tervis
           m_WindowService(services.GetWindowService()),
           m_SRTMService(clientServices.GetSRTMService()),
           m_MaxZoomLevel(24u),
-          m_SSEThreshold(1000.0)
+          m_SSEThreshold(1000.0),
+          m_GridSize(64u)
     {
     }
 
@@ -105,7 +106,7 @@ namespace tervis
             m_VisibleTiles.push_back(tile);
 
             m_Chunks.emplace_back();
-            m_Chunks.back().Generate(m_SRTMService, tile, 32u);
+            m_Chunks.back().Generate(m_SRTMService, tile, m_GridSize);
 
             return;
         }

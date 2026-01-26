@@ -36,5 +36,6 @@ namespace tervis
             std::vector<TerrainChunk> m_Chunks;
             const uint32_t m_MaxZoomLevel;
             const double m_SSEThreshold;
+            const uint32_t m_GridSize;
     };
 }  // namespace tervis
