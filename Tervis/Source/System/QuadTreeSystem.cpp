@@ -73,8 +73,14 @@ namespace tervis
             {
                 if (vertex.y >= 0.0)
                 {
-                    m_DebugDrawService.Vertex(vertex);
+                    m_DebugDrawService.SetColor(green);
                 }
+                else
+                {
+                    m_DebugDrawService.SetColor(blue);
+                }
+
+                m_DebugDrawService.Vertex(vertex);
             }
         }
 
