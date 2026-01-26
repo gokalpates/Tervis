@@ -3,7 +3,7 @@
 namespace tervis
 {
     ClientServices::ClientServices(gce::Services& services)
-        : m_SRTMDataService(services), m_ChunkCacheService(m_SRTMDataService)
+        : m_SRTMDataService(services), m_ChunkCacheService(services, m_SRTMDataService)
     {
     }
 

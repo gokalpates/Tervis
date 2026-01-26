@@ -2,7 +2,8 @@
 
 namespace tervis
 {
-    ChunkCacheService::ChunkCacheService(SRTMService& srtmService) : m_SRTMService(srtmService)
+    ChunkCacheService::ChunkCacheService(gce::Services& services, SRTMService& srtmService)
+        : m_LoggerService(services.GetLoggerService()), m_SRTMService(srtmService)
     {
     }
 
@@ -32,6 +33,7 @@ namespace tervis
         if (inserted)
         {
             it->second.Generate(m_SRTMService, tile, gridSize);
+            m_LoggerService.Info("Chunk generated at: Z:{} X:{} Y:{}", tile.GetZoom(), tile.GetX(), tile.GetY());
         }
     }
 }  // namespace tervis

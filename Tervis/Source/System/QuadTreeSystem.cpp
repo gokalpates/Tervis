@@ -60,26 +60,24 @@ namespace tervis
             m_DebugDrawService.DrawAlignedBox(topLeftGL, bottomRightGL);
         }
 
-        const auto& chunks = m_ChunkCacheService.GetChunks();
-
         m_DebugDrawService.BeginPoints();
-        for (auto& chunk : chunks)
+        m_DebugDrawService.SetColor(green);
+
+        const auto& chunks = m_ChunkCacheService.GetChunks();
+        for (const auto& visibleTile : m_VisibleTiles)
         {
-            const auto& chunkMesh = chunk.second.GetMesh();
-            for (auto& vertex : chunkMesh)
+            const auto& chunk = chunks.at(visibleTile);
+            const auto& mesh = chunk.GetMesh();
+
+            for (const auto& vertex : mesh)
             {
                 if (vertex.y >= 0.0)
                 {
-                    m_DebugDrawService.SetColor(green);
+                    m_DebugDrawService.Vertex(vertex);
                 }
-                else
-                {
-                    m_DebugDrawService.SetColor(blue);
-                }
-
-                m_DebugDrawService.Vertex(vertex);
             }
         }
+
         m_DebugDrawService.End();
     }
 
@@ -89,8 +87,8 @@ namespace tervis
         const Tile rootTile = Tile(0u, 0u, 0u);
         const glm::ivec2 framebufferSize = m_WindowService.GetFramebufferSize();
 
-        m_ChunkCacheService.ClearChunks();
-        m_ChunkCacheService.ReserveChunks(m_VisibleTiles.size());
+        //m_ChunkCacheService.ClearChunks();
+        //m_ChunkCacheService.ReserveChunks(m_VisibleTiles.size());
         m_VisibleTiles.clear();
 
         TraverseRecursive(camera, rootTile, framebufferSize);
@@ -108,7 +106,6 @@ namespace tervis
         {
             m_VisibleTiles.push_back(tile);
             m_ChunkCacheService.TryGenerateChunk(tile, m_GridSize);
-
             return;
         }
 
