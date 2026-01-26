@@ -1,6 +1,7 @@
 #include "System/QuadTreeSystem.h"
 
 #include "Common/CoordinateConverter.h"
+#include "Common/TerrainChunkView.h"
 
 namespace tervis
 {
@@ -11,8 +12,8 @@ namespace tervis
           m_SRTMService(clientServices.GetSRTMService()),
           m_ChunkCacheService(clientServices.GetChunkCacheService()),
           m_MaxZoomLevel(24u),
-          m_SSEThreshold(1000.0),
-          m_GridSize(64u)
+          m_SSEThreshold(500.0),
+          m_GridSize(32u)
     {
     }
 
@@ -95,19 +96,28 @@ namespace tervis
 
         m_VisibleTiles.clear();
 
-        TraverseRecursive(camera, rootTile, framebufferSize);
+        BoundingBox parentBoundingBox;
+        parentBoundingBox.m_Maximum = glm::dvec3(std::numeric_limits<double>::max());
+        parentBoundingBox.m_Minimum = glm::dvec3(std::numeric_limits<double>::lowest());
+        TraverseRecursive(camera, rootTile, framebufferSize, parentBoundingBox);
 
         m_ChunkCacheService.EvictCache();
     }
 
-    void QuadTreeSystem::TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize)
+    void QuadTreeSystem::TraverseRecursive(gce::ICamera* camera,
+                                           const Tile& tile,
+                                           const glm::ivec2& framebufferSize,
+                                           const BoundingBox& parentBoundingBox)
     {
         if (!IsTileInFrontOfCamera(camera, tile))
         {
             return;
         }
 
-        double sse = ComputeSSE(camera, tile, framebufferSize);
+        TerrainChunkView view;
+        BoundingBox currentBoundingBox = view.Generate(m_SRTMService, tile, 4u);
+
+        double sse = ComputeSSE(camera, tile, framebufferSize, parentBoundingBox, currentBoundingBox);
         if ((tile.GetZoom() == m_MaxZoomLevel) || (sse < m_SSEThreshold))
         {
             m_VisibleTiles.push_back(tile);
@@ -119,10 +129,10 @@ namespace tervis
         auto x = tile.GetX() * 2u;
         auto y = tile.GetY() * 2u;
 
-        TraverseRecursive(camera, Tile(zoom, x, y), framebufferSize);
-        TraverseRecursive(camera, Tile(zoom, x + 1u, y), framebufferSize);
-        TraverseRecursive(camera, Tile(zoom, x, y + 1u), framebufferSize);
-        TraverseRecursive(camera, Tile(zoom, x + 1u, y + 1u), framebufferSize);
+        TraverseRecursive(camera, Tile(zoom, x, y), framebufferSize, currentBoundingBox);
+        TraverseRecursive(camera, Tile(zoom, x + 1u, y), framebufferSize, currentBoundingBox);
+        TraverseRecursive(camera, Tile(zoom, x, y + 1u), framebufferSize, currentBoundingBox);
+        TraverseRecursive(camera, Tile(zoom, x + 1u, y + 1u), framebufferSize, currentBoundingBox);
 
         return;
     }
@@ -159,7 +169,11 @@ namespace tervis
         return false;
     }
 
-    double QuadTreeSystem::ComputeSSE(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize) const
+    double QuadTreeSystem::ComputeSSE(gce::ICamera* camera,
+                                      const Tile& tile,
+                                      const glm::ivec2& framebufferSize,
+                                      const BoundingBox& parentBoundingBox,
+                                      const BoundingBox& currentBoundingBox) const
     {
         auto tileBoundingBox = coordinateConverter::ToWGS84BoundingBox2D(tile);
 
@@ -178,10 +192,17 @@ namespace tervis
         auto tileTopLeftGL = coordinateConverter::ToGL(tileTopLeftWebMercator);
 
         double tileRadius = glm::length(tileTopLeftGL - tileCenterGL);
+        glm::dvec3 viewCenterGL = (currentBoundingBox.m_Maximum + currentBoundingBox.m_Minimum) / 2.0;
 
-        double geometricError = tileRadius;
+        double geometricError = 2.0 * tileRadius / m_GridSize;
+
+        if (tile.GetZoom() == m_MaxZoomLevel)
+        {
+            geometricError = 0.0;
+        }
+
         double screenHeight = framebufferSize.y;
-        double distance = glm::length(tileCenterGL - camera->GetCameraPosition());
+        double distance = glm::length(viewCenterGL - camera->GetCameraPosition());
         distance = glm::max(distance - tileRadius, 0.0001);
         double fov = glm::radians(camera->GetCameraFov());
 

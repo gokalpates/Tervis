@@ -63,6 +63,7 @@ namespace tervis
         double h0 = h00 * (1.0 - fx) + h10 * fx;
         double h1 = h01 * (1.0 - fx) + h11 * fx;
         double height = h0 * (1.0 - fy) + h1 * fy;
+        height = glm::max(height, -16.0);
 
         WGS84Point3D result;
         result.m_LongitudeInDegrees = point.m_LongitudeInDegrees;

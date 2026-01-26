@@ -5,7 +5,6 @@
 
 #include "Service/ClientServices.h"
 #include "Common/Tile.h"
-#include "Common/TerrainChunk.h"
 
 namespace tervis
 {
@@ -23,9 +22,16 @@ namespace tervis
             void Draw() const;
 
             void Traverse();
-            void TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize);
+            void TraverseRecursive(gce::ICamera* camera,
+                                   const Tile& tile,
+                                   const glm::ivec2& framebufferSize,
+                                   const BoundingBox& parentBoundingBox);
             bool IsTileInFrontOfCamera(gce::ICamera* camera, const Tile& tile) const;
-            double ComputeSSE(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize) const;
+            double ComputeSSE(gce::ICamera* camera,
+                              const Tile& tile,
+                              const glm::ivec2& framebufferSize,
+                              const BoundingBox& parentBoundingBox,
+                              const BoundingBox& currentBoundingBox) const;
 
             gce::CameraService& m_CameraService;
             gce::DebugDrawService& m_DebugDrawService;

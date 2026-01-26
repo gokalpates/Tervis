@@ -31,7 +31,7 @@ add_executable(Tervis
  "Source/System/QuadTreeSystem.cpp"
 
  "Source/Tervis.cpp"
-)
+ "Include/Common/TerrainChunkView.h" "Source/Common/TerrainChunkView.cpp")
 
 target_include_directories (Tervis PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
 
