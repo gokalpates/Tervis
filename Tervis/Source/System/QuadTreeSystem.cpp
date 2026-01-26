@@ -87,10 +87,7 @@ namespace tervis
         const Tile rootTile = Tile(0u, 0u, 0u);
         const glm::ivec2 framebufferSize = m_WindowService.GetFramebufferSize();
 
-        //m_ChunkCacheService.ClearChunks();
-        //m_ChunkCacheService.ReserveChunks(m_VisibleTiles.size());
         m_VisibleTiles.clear();
-
         TraverseRecursive(camera, rootTile, framebufferSize);
     }
 
