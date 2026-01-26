@@ -35,16 +35,41 @@ namespace tervis
         return m_BoundingBox;
     }
 
-    WGS84Point3D SRTMData::Sample(const WGS84Point2D& point, SRTMSampleMode mode) const
+    WGS84Point3D SRTMData::Sample(const WGS84Point2D& point) const
     {
-        switch (mode)
+        double pixelX = (point.m_LongitudeInDegrees - m_BoundingBox.m_TopLeftCorner.m_LongitudeInDegrees) /
+                        m_WorldFileData.PixelSizeXInDegrees;
+        double pixelY = (point.m_LatitudeInDegrees - m_BoundingBox.m_TopLeftCorner.m_LatitudeInDegrees) /
+                        m_WorldFileData.PixelSizeYInDegrees;
+
+        int32_t x0 = static_cast<int32_t>(std::floor(pixelX));
+        int32_t y0 = static_cast<int32_t>(std::floor(pixelY));
+        int32_t x1 = x0 + 1;
+        int32_t y1 = y0 + 1;
+
+        if (x0 < 0 || x1 >= static_cast<int32_t>(m_Size.x) || y0 < 0 || y1 >= static_cast<int32_t>(m_Size.y))
         {
-            case SRTMSampleMode::Nearest:
-                return SampleNearest(point);
-            case SRTMSampleMode::Bilinear:
-            default:
-                return SampleLinear(point);
+            return WGS84Point3D(point.m_LongitudeInDegrees, point.m_LatitudeInDegrees);
         }
+
+        double fx = pixelX - x0;
+        double fy = pixelY - y0;
+
+        int16_t h00 = m_Data[y0 * m_Size.x + x0];
+        int16_t h10 = m_Data[y0 * m_Size.x + x1];
+        int16_t h01 = m_Data[y1 * m_Size.x + x0];
+        int16_t h11 = m_Data[y1 * m_Size.x + x1];
+
+        double h0 = h00 * (1.0 - fx) + h10 * fx;
+        double h1 = h01 * (1.0 - fx) + h11 * fx;
+        double height = h0 * (1.0 - fy) + h1 * fy;
+
+        WGS84Point3D result;
+        result.m_LongitudeInDegrees = point.m_LongitudeInDegrees;
+        result.m_LatitudeInDegrees = point.m_LatitudeInDegrees;
+        result.m_HeightInMeters = height;
+
+        return result;
     }
 
     bool SRTMData::LoadSRTMDataFromDisk(const std::filesystem::path& filePath)
@@ -153,67 +178,4 @@ namespace tervis
         m_BoundingBox.m_BottomRightCorner.m_LatitudeInDegrees =
             m_WorldFileData.TopLeftCenter.m_LatitudeInDegrees + m_WorldFileData.PixelSizeYInDegrees * m_Size.y - halfY;
     }
-
-    WGS84Point3D SRTMData::SampleNearest(const WGS84Point2D& point) const
-    {
-        double pixelX = (point.m_LongitudeInDegrees - m_BoundingBox.m_TopLeftCorner.m_LongitudeInDegrees) /
-                        m_WorldFileData.PixelSizeXInDegrees;
-        double pixelY = (point.m_LatitudeInDegrees - m_BoundingBox.m_TopLeftCorner.m_LatitudeInDegrees) /
-                        m_WorldFileData.PixelSizeYInDegrees;
-
-        int32_t x = static_cast<int32_t>(std::round(pixelX));
-        int32_t y = static_cast<int32_t>(std::round(pixelY));
-
-        if (x < 0 || x >= static_cast<int32_t>(m_Size.x) || y < 0 || y >= static_cast<int32_t>(m_Size.y))
-        {
-            return WGS84Point3D(point.m_LongitudeInDegrees, point.m_LatitudeInDegrees);
-        }
-
-        int16_t height = m_Data[y * m_Size.x + x];
-
-        WGS84Point3D result;
-        result.m_LongitudeInDegrees = point.m_LongitudeInDegrees;
-        result.m_LatitudeInDegrees = point.m_LatitudeInDegrees;
-        result.m_HeightInMeters = static_cast<double>(height);
-
-        return result;
-    }
-
-    WGS84Point3D SRTMData::SampleLinear(const WGS84Point2D& point) const
-    {
-        double pixelX = (point.m_LongitudeInDegrees - m_BoundingBox.m_TopLeftCorner.m_LongitudeInDegrees) /
-                        m_WorldFileData.PixelSizeXInDegrees;
-        double pixelY = (point.m_LatitudeInDegrees - m_BoundingBox.m_TopLeftCorner.m_LatitudeInDegrees) /
-                        m_WorldFileData.PixelSizeYInDegrees;
-
-        int32_t x0 = static_cast<int32_t>(std::floor(pixelX));
-        int32_t y0 = static_cast<int32_t>(std::floor(pixelY));
-        int32_t x1 = x0 + 1;
-        int32_t y1 = y0 + 1;
-
-        if (x0 < 0 || x1 >= static_cast<int32_t>(m_Size.x) || y0 < 0 || y1 >= static_cast<int32_t>(m_Size.y))
-        {
-            return WGS84Point3D(point.m_LongitudeInDegrees, point.m_LatitudeInDegrees);
-        }
-
-        double fx = pixelX - x0;
-        double fy = pixelY - y0;
-
-        int16_t h00 = m_Data[y0 * m_Size.x + x0];
-        int16_t h10 = m_Data[y0 * m_Size.x + x1];
-        int16_t h01 = m_Data[y1 * m_Size.x + x0];
-        int16_t h11 = m_Data[y1 * m_Size.x + x1];
-
-        double h0 = h00 * (1.0 - fx) + h10 * fx;
-        double h1 = h01 * (1.0 - fx) + h11 * fx;
-        double height = h0 * (1.0 - fy) + h1 * fy;
-
-        WGS84Point3D result;
-        result.m_LongitudeInDegrees = point.m_LongitudeInDegrees;
-        result.m_LatitudeInDegrees = point.m_LatitudeInDegrees;
-        result.m_HeightInMeters = height;
-
-        return result;
-    }
-
 }  // namespace tervis

@@ -10,7 +10,6 @@ add_executable(Tervis
  "Include/Common/WGS84Point2D.h"
  "Include/Common/WGS84Point3D.h"
  "Include/Common/SRTMData.h"
- "Include/Common/SRTMSampleMode.h"
  "Include/Common/TerrainChunk.h"
  
  "Include/Common/WorldFileData.h"

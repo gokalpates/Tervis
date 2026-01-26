@@ -7,7 +7,6 @@
 
 #include <Graphics/gceDebugDrawService.h>
 
-#include "Common/SRTMSampleMode.h"
 #include "Common/WorldFileData.h"
 #include "Common/WGS84Point2D.h"
 #include "Common/WGS84Point3D.h"
@@ -28,15 +27,12 @@ namespace tervis
             const std::vector<int16_t>& GetHeights() const;
             const WGS84BoundingBox2D& GetBoundingBox() const;
 
-            WGS84Point3D Sample(const WGS84Point2D& point, SRTMSampleMode mode) const;
+            WGS84Point3D Sample(const WGS84Point2D& point) const;
 
         private:
             bool LoadWorldFileData(const std::filesystem::path& filePath);
             bool LoadTifImage(const std::filesystem::path& filePath);
             void CalculateBoundingBox();
-
-            WGS84Point3D SampleNearest(const WGS84Point2D& point) const;
-            WGS84Point3D SampleLinear(const WGS84Point2D& point) const;
 
             WorldFileData m_WorldFileData;
             glm::uvec2 m_Size;

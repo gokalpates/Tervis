@@ -37,7 +37,7 @@ namespace tervis
                 samplingPoint.m_LongitudeInDegrees += sampleX * deltaWGS84Longitude;
                 samplingPoint.m_LatitudeInDegrees += sampleY * deltaWGS84Latitude;
 
-                auto sample = srtmService.Sample(samplingPoint, SRTMSampleMode::Bilinear);
+                auto sample = srtmService.Sample(samplingPoint);
                 auto webMercator = coordinateConverter::ToWebMercator(sample);
                 auto gl = coordinateConverter::ToGL(webMercator);
                 m_TerrainChunkVertices[sampleY * gridSize + sampleX] = gl;

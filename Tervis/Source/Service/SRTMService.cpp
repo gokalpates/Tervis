@@ -19,7 +19,7 @@ namespace tervis
         return true;
     }
 
-    WGS84Point3D SRTMService::Sample(const WGS84Point2D& point, SRTMSampleMode mode) const
+    WGS84Point3D SRTMService::Sample(const WGS84Point2D& point) const
     {
         for (const auto& srtmData : m_SRTMData)
         {
@@ -27,7 +27,7 @@ namespace tervis
 
             if (boundingBox.Contains(point))
             {
-                return srtmData.Sample(point, mode);
+                return srtmData.Sample(point);
             }
         }
 
