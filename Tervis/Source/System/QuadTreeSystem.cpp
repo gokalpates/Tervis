@@ -105,7 +105,7 @@ namespace tervis
             m_VisibleTiles.push_back(tile);
 
             m_Chunks.emplace_back();
-            m_Chunks.back().Generate(m_SRTMService, tile, 64u);
+            m_Chunks.back().Generate(m_SRTMService, tile, 32u);
 
             return;
         }
