@@ -17,6 +17,7 @@ add_executable(Tervis
  "Include/Rendering/TervisRenderer.h"
  "Include/Service/ClientServices.h"
  "Include/Service/SRTMService.h"
+ "Include/Service/ChunkCacheService.h"
  "Include/System/SRTMDataLoaderSystem.h"
  "Include/System/QuadTreeSystem.h"
 
@@ -26,6 +27,7 @@ add_executable(Tervis
  "Source/Rendering/TervisRenderer.cpp"
  "Source/Service/ClientServices.cpp"
  "Source/Service/SRTMService.cpp"
+ "Source/Service/ChunkCacheService.cpp"
  "Source/System/SRTMDataLoaderSystem.cpp"
  "Source/System/QuadTreeSystem.cpp"
 

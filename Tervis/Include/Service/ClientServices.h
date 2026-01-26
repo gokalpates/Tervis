@@ -3,6 +3,7 @@
 #include <Core/gceServices.h>
 
 #include "Service/SRTMService.h"
+#include "Service/ChunkCacheService.h"
 
 namespace tervis
 {
@@ -16,8 +17,10 @@ namespace tervis
             void Shutdown();
 
             SRTMService& GetSRTMService();
+            ChunkCacheService& GetChunkCacheService();
 
         private:
             SRTMService m_SRTMDataService;
+            ChunkCacheService m_ChunkCacheService;
     };
 }  // namespace tervis

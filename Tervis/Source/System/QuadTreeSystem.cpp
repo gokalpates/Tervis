@@ -9,6 +9,7 @@ namespace tervis
           m_DebugDrawService(services.GetDebugDrawService()),
           m_WindowService(services.GetWindowService()),
           m_SRTMService(clientServices.GetSRTMService()),
+          m_ChunkCacheService(clientServices.GetChunkCacheService()),
           m_MaxZoomLevel(24u),
           m_SSEThreshold(1000.0),
           m_GridSize(64u)
@@ -59,10 +60,12 @@ namespace tervis
             m_DebugDrawService.DrawAlignedBox(topLeftGL, bottomRightGL);
         }
 
+        const auto& chunks = m_ChunkCacheService.GetChunks();
+
         m_DebugDrawService.BeginPoints();
-        for (const auto& chunk : m_Chunks)
+        for (auto& chunk : chunks)
         {
-            const auto& chunkMesh = chunk.GetMesh();
+            const auto& chunkMesh = chunk.second.GetMesh();
             for (auto& vertex : chunkMesh)
             {
                 if (vertex.y >= 0.0)
@@ -86,8 +89,8 @@ namespace tervis
         const Tile rootTile = Tile(0u, 0u, 0u);
         const glm::ivec2 framebufferSize = m_WindowService.GetFramebufferSize();
 
-        m_Chunks.clear();
-        m_Chunks.reserve(m_VisibleTiles.size());
+        m_ChunkCacheService.ClearChunks();
+        m_ChunkCacheService.ReserveChunks(m_VisibleTiles.size());
         m_VisibleTiles.clear();
 
         TraverseRecursive(camera, rootTile, framebufferSize);
@@ -104,9 +107,7 @@ namespace tervis
         if ((tile.GetZoom() == m_MaxZoomLevel) || (sse < m_SSEThreshold))
         {
             m_VisibleTiles.push_back(tile);
-
-            m_Chunks.emplace_back();
-            m_Chunks.back().Generate(m_SRTMService, tile, m_GridSize);
+            m_ChunkCacheService.TryGenerateChunk(tile, m_GridSize);
 
             return;
         }

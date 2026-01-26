@@ -31,9 +31,9 @@ namespace tervis
             gce::DebugDrawService& m_DebugDrawService;
             gce::WindowService& m_WindowService;
             SRTMService& m_SRTMService;
+            ChunkCacheService& m_ChunkCacheService;
 
             std::vector<Tile> m_VisibleTiles;
-            std::vector<TerrainChunk> m_Chunks;
             const uint32_t m_MaxZoomLevel;
             const double m_SSEThreshold;
             const uint32_t m_GridSize;
