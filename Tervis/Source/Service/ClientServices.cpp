@@ -2,7 +2,7 @@
 
 namespace tervis
 {
-    ClientServices::ClientServices()
+    ClientServices::ClientServices(gce::Services& services) : m_SRTMDataService(services)
     {
     }
 
@@ -18,7 +18,7 @@ namespace tervis
     {
     }
 
-    SRTMDataService& ClientServices::GetSRTMDataService()
+    SRTMService& ClientServices::GetSRTMService()
     {
         return m_SRTMDataService;
     }

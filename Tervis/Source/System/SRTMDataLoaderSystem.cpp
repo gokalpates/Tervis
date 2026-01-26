@@ -1,20 +1,22 @@
 #include "System/SRTMDataLoaderSystem.h"
 
-#include <im3d.h>
+#include <filesystem>
+#include <regex>
 
-#include <Core/gceMaterialKeys.h>
-#include <Core/gceCoreUtilities.h>
+#include <imgui.h>
+
+#include <Feature/Camera/EditorCamera.h>
 
 #include "Common/CoordinateConverter.h"
 
 namespace tervis
 {
-    SRTMDataLoaderSystem::SRTMDataLoaderSystem(gce::Services& services)
+    SRTMDataLoaderSystem::SRTMDataLoaderSystem(gce::Services& services, ClientServices& clientServices)
         : m_LoggerService(services.GetLoggerService()),
           m_PathService(services.GetPathService()),
-          m_ResourceManagerService(services.GetResourceManagerService()),
-          m_GraphicsService(services.GetGraphicsService()),
-          m_CameraService(services.GetCameraService())
+          m_DebugDrawService(services.GetDebugDrawService()),
+          m_CameraService(services.GetCameraService()),
+          m_SRTMService(clientServices.GetSRTMService())
     {
     }
 
@@ -25,18 +27,11 @@ namespace tervis
     void SRTMDataLoaderSystem::Initialize()
     {
         LoadSRTMData();
-        CreateDebugTerrainMesh();
     }
 
     void SRTMDataLoaderSystem::Update()
     {
-        auto cameraPosition = m_CameraService.GetCameraPosition();
-
-        for (auto& debugTerrainVertex : m_DebugTerrainMesh)
-        {
-            glm::vec3 drawPosition = debugTerrainVertex - cameraPosition;
-            Im3d::DrawPoint(Im3d::Vec3(drawPosition.x, drawPosition.y, drawPosition.z), 10.f, Im3d::Color_Red);
-        }
+        DrawSRTMCameraNavigationPanel();
     }
 
     void SRTMDataLoaderSystem::Shutdown()
@@ -45,51 +40,51 @@ namespace tervis
 
     void SRTMDataLoaderSystem::LoadSRTMData()
     {
-        if (!m_SRTMData.LoadSRTMDataFromDisk(m_PathService.GetProjectDirectory() / "ClientAsset/SRTM/srtm_42_05"))
+        std::regex pattern(R"(srtm_\d+_\d+\.tif)");
+        auto directory = m_PathService.GetProjectDirectory() / "ClientAsset" / "SRTM";
+
+        for (const auto& entry : std::filesystem::directory_iterator(directory))
         {
-            m_LoggerService.Info("Could not load SRTM data.");
+            if (!entry.is_regular_file())
+            {
+                continue;
+            }
+
+            const std::string filename = entry.path().filename().string();
+
+            if (std::regex_match(filename, pattern))
+            {
+                auto pathWithoutExtension = entry.path();
+                pathWithoutExtension.replace_extension();
+
+                m_LoggerService.Info("Found {}", pathWithoutExtension.string());
+
+                m_SRTMService.LoadSRTMDataFromDisk(pathWithoutExtension);
+            }
         }
     }
 
-    void SRTMDataLoaderSystem::CreateDebugTerrainMesh()
+    void SRTMDataLoaderSystem::DrawSRTMCameraNavigationPanel()
     {
-        auto topLeftWGS84 = WGS84Point2D(26.182043, 38.552688);
-        auto bottomRightWGS84 = WGS84Point2D(26.309666, 38.468870);
-
-        auto topLeftWebMercator = coordinateConverter::ToWebMercator(topLeftWGS84);
-        auto topLeftGL = coordinateConverter::ToGL({topLeftWebMercator.m_XInMeters, topLeftWebMercator.m_YInMeters, 0.0});
-        m_LoggerService.Info("Go to: {} | {} | {}", topLeftGL.x, topLeftGL.y, topLeftGL.z);
-
-        glm::uvec2 sampleCount(100u, 100u);
-        auto deltaWGS84Longitude = (bottomRightWGS84.m_LongitudeInDegrees - topLeftWGS84.m_LongitudeInDegrees) / sampleCount.x;
-        auto deltaWGS84Latitude = (bottomRightWGS84.m_LatitudeInDegrees - topLeftWGS84.m_LatitudeInDegrees) / sampleCount.y;
-
-        m_DebugTerrainMesh.resize(sampleCount.x * sampleCount.y);
-
-        for (uint32_t sampleY = 0; sampleY < sampleCount.y; sampleY++)
+        if (ImGui::Begin("SRTM Camera Navigation Panel"))
         {
-            for (uint32_t sampleX = 0; sampleX < sampleCount.x; sampleX++)
+            gce::ICamera* activeCamera = m_CameraService.GetActiveCamera();
+            gce::EditorCamera* editorCamera = reinterpret_cast<gce::EditorCamera*>(activeCamera);
+
+            if (ImGui::Button("Go to Data"))
             {
-                WGS84Point2D samplingPoint = topLeftWGS84;
-                samplingPoint.m_LongitudeInDegrees += sampleX * deltaWGS84Longitude;
-                samplingPoint.m_LatitudeInDegrees += sampleY * deltaWGS84Latitude;
+                auto srtmBoundingBox = m_SRTMService.GetAllData().front().GetBoundingBox();
+                auto topLeftWebMercator =
+                    coordinateConverter::ToWebMercator({srtmBoundingBox.m_TopLeftCorner.m_LongitudeInDegrees,
+                                                        srtmBoundingBox.m_TopLeftCorner.m_LatitudeInDegrees, 0.0});
+                auto topLeftGL = coordinateConverter::ToGL(topLeftWebMercator);
 
-                auto sample = m_SRTMData.TrySample(samplingPoint, SRTMData::SampleMode::Bilinear);
-                if (sample)
-                {
-                    auto webMercator = coordinateConverter::ToWebMercator(sample.value());
-                    auto gl = coordinateConverter::ToGL(webMercator);
-
-                    m_DebugTerrainMesh[sampleY * sampleCount.x + sampleX] = gl;
-                }
-                else
-                {
-                    m_DebugTerrainMesh[sampleY * sampleCount.x + sampleX] = glm::dvec3(0.0);
-
-                    m_LoggerService.Info("Sampling failed at WGS84 longitude: {}, latitude {}",
-                                         samplingPoint.m_LongitudeInDegrees, samplingPoint.m_LatitudeInDegrees);
-                }
+                editorCamera->SetCameraPosition(topLeftGL);
+                editorCamera->SetCameraSpeed(50'000.0);
+                editorCamera->SetCameraFar(1'000'000.0);
             }
+
+            ImGui::End();
         }
     }
 }  // namespace tervis

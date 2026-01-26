@@ -2,9 +2,9 @@
 
 namespace tervis
 {
-    class SRTMDataService
+    enum class SRTMSampleMode
     {
-        public:
-        private:
+        Nearest,
+        Bilinear
     };
 }  // namespace tervis
