@@ -20,13 +20,18 @@ namespace tervis
             const std::unordered_map<Tile, TerrainChunk>& GetChunks() const;
             void ClearChunks();
             void ReserveChunks(size_t size);
+            void EvictCache();
 
-            void TryGenerateChunk(const Tile& tile, uint32_t gridSize);
+            void TryGenerateOrTouchChunk(const Tile& tile, uint32_t gridSize);
 
         private:
             gce::LoggerService& m_LoggerService;
+            gce::StatisticsService& m_StatisticsService;
             SRTMService& m_SRTMService;
 
             std::unordered_map<Tile, TerrainChunk> m_Chunks;
+            std::unordered_map<Tile, uint64_t> m_ChunkLastTouchs;
+
+            const uint64_t m_MaxNonTouchedFrameCount;
     };
 }  // namespace tervis

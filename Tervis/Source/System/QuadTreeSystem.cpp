@@ -88,7 +88,10 @@ namespace tervis
         const glm::ivec2 framebufferSize = m_WindowService.GetFramebufferSize();
 
         m_VisibleTiles.clear();
+
         TraverseRecursive(camera, rootTile, framebufferSize);
+
+        m_ChunkCacheService.EvictCache();
     }
 
     void QuadTreeSystem::TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize)
@@ -102,7 +105,7 @@ namespace tervis
         if ((tile.GetZoom() == m_MaxZoomLevel) || (sse < m_SSEThreshold))
         {
             m_VisibleTiles.push_back(tile);
-            m_ChunkCacheService.TryGenerateChunk(tile, m_GridSize);
+            m_ChunkCacheService.TryGenerateOrTouchChunk(tile, m_GridSize);
             return;
         }
 
