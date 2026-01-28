@@ -27,7 +27,7 @@ namespace tervis
             const std::vector<int16_t>& GetHeights() const;
             const WGS84BoundingBox2D& GetBoundingBox() const;
 
-            WGS84Point3D Sample(const WGS84Point2D& point) const;
+            WGS84Point3D Sample(const WGS84Point2D& point, double minimumHeight, double maximumHeight) const;
 
         private:
             bool LoadWorldFileData(const std::filesystem::path& filePath);
