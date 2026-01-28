@@ -2,7 +2,8 @@
 
 namespace tervis
 {
-    ClientServices::ClientServices(gce::Services& services) : m_SRTMDataService(services)
+    ClientServices::ClientServices(gce::Services& services)
+        : m_SRTMDataService(services), m_ChunkCacheService(services, m_SRTMDataService)
     {
     }
 
@@ -21,5 +22,10 @@ namespace tervis
     SRTMService& ClientServices::GetSRTMService()
     {
         return m_SRTMDataService;
+    }
+
+    ChunkCacheService& ClientServices::GetChunkCacheService()
+    {
+        return m_ChunkCacheService;
     }
 }  // namespace tervis

@@ -19,7 +19,7 @@ namespace tervis
         return true;
     }
 
-    WGS84Point3D SRTMService::Sample(const WGS84Point2D& point, SRTMSampleMode mode) const
+    WGS84Point3D SRTMService::Sample(const WGS84Point2D& point) const
     {
         for (const auto& srtmData : m_SRTMData)
         {
@@ -27,11 +27,11 @@ namespace tervis
 
             if (boundingBox.Contains(point))
             {
-                return srtmData.Sample(point, mode);
+                return srtmData.Sample(point);
             }
         }
 
-        return WGS84Point3D(point.m_LongitudeInDegrees, point.m_LatitudeInDegrees, -32768.0);
+        return WGS84Point3D(point.m_LongitudeInDegrees, point.m_LatitudeInDegrees, -16.0);
     }
 
     const std::vector<SRTMData>& SRTMService::GetAllData() const
