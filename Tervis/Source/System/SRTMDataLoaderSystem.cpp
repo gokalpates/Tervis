@@ -84,6 +84,17 @@ namespace tervis
                 editorCamera->SetCameraFar(1'000'000.0);
             }
 
+            if (ImGui::Button("Go to Bug Area"))
+            {
+                constexpr glm::dvec3 bugArea = glm::dvec3(3339500.841063, 200.0, -4329868.716513);
+                constexpr glm::dvec3 direction = glm::dvec3(0.0, 0.0, -1.0);
+
+                editorCamera->SetCameraPosition(bugArea);
+                editorCamera->SetCameraDirection(direction);
+                editorCamera->SetCameraSpeed(50'000.0);
+                editorCamera->SetCameraFar(1'000'000.0);
+            }
+
             ImGui::End();
         }
     }

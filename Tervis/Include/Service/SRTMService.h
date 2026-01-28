@@ -22,6 +22,8 @@ namespace tervis
         private:
             gce::DebugDrawService& m_DebugDrawService;
 
+            const double m_MaximumHeight;
+            const double m_MinimumHeight;
             std::vector<SRTMData> m_SRTMData;
     };
 }  // namespace tervis
