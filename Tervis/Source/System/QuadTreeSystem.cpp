@@ -72,7 +72,7 @@ namespace tervis
 
             for (const auto& vertex : mesh)
             {
-                if (vertex.y >= 4.0)
+                if (vertex.y >= 2.0)
                 {
                     m_DebugDrawService.SetColor(green);
                 }
