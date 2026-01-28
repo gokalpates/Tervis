@@ -13,7 +13,7 @@ namespace tervis
           m_ChunkCacheService(clientServices.GetChunkCacheService()),
           m_MaxZoomLevel(24u),
           m_SSEThreshold(500.0),
-          m_GridSize(32u)
+          m_GridSize(64u)
     {
     }
 
