@@ -9,7 +9,8 @@
 namespace tervis
 {
     TervisEditorSystem::TervisEditorSystem(gce::Services& services, ClientServices& clientServices)
-        : m_CameraService(services.GetCameraService()), m_SRTMService(clientServices.GetSRTMService())
+        : m_CameraService(services.GetCameraService()),
+          m_SRTMService(clientServices.GetSRTMService())
     {
     }
 

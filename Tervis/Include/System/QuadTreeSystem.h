@@ -28,7 +28,8 @@ namespace tervis
                               const Tile& tile,
                               const glm::ivec2& framebufferSize,
                               const BoundingBox& currentBoundingBox) const;
-            void CreateTerrainChunkEntity(const Tile& tile);
+            void ClearTerrainChunkEntities() const;
+            void CreateTerrainChunkEntity(const Tile& tile) const;
 
             gce::CameraService& m_CameraService;
             gce::DebugDrawService& m_DebugDrawService;

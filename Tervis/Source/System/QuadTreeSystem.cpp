@@ -96,10 +96,7 @@ namespace tervis
         const Tile rootTile = Tile(0u, 0u, 0u);
         const glm::ivec2 framebufferSize = m_WindowService.GetFramebufferSize();
 
-        auto& activeScene = m_SceneService.GetActiveScene();
-        auto& registry = activeScene.GetRegistry();
-        registry.clear<TerrainChunkComponent>();
-
+        ClearTerrainChunkEntities();
         m_VisibleTiles.clear();
 
         TraverseRecursive(camera, rootTile, framebufferSize);
@@ -121,9 +118,9 @@ namespace tervis
         if ((tile.GetZoom() == m_MaxZoomLevel) || (sse < m_SSEThreshold))
         {
             CreateTerrainChunkEntity(tile);
-
             m_VisibleTiles.push_back(tile);
             m_ChunkCacheService.TryGenerateOrTouchChunk(tile, m_GridSize);
+
             return;
         }
 
@@ -210,11 +207,31 @@ namespace tervis
         return (geometricError * screenHeight) / (2.0 * distance * std::tan(fov * 0.5));
     }
 
-    void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile)
+    void QuadTreeSystem::ClearTerrainChunkEntities() const
     {
         auto& activeScene = m_SceneService.GetActiveScene();
         auto& registry = activeScene.GetRegistry();
 
-        activeScene.CreateEntity(tile.GetTileString());
+        auto destroyView = registry.view<TerrainChunkComponent>();
+        std::vector<entt::entity> shouldBeDestroyed(destroyView.size());
+
+        for (const auto& entity : destroyView)
+        {
+            shouldBeDestroyed.push_back(entity);
+        }
+
+        for (const auto& entity : shouldBeDestroyed)
+        {
+            registry.destroy(entity);
+        }
+    }
+
+    void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile) const
+    {
+        auto& activeScene = m_SceneService.GetActiveScene();
+        auto& registry = activeScene.GetRegistry();
+
+        auto entity = activeScene.CreateEntity(tile.GetTileString());
+        registry.emplace<TerrainChunkComponent>(entity, tile);
     }
 }  // namespace tervis
