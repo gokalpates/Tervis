@@ -28,6 +28,7 @@ namespace tervis
                               const Tile& tile,
                               const glm::ivec2& framebufferSize,
                               const BoundingBox& currentBoundingBox) const;
+            void CreateTerrainChunkEntity(const Tile& tile);
 
             gce::CameraService& m_CameraService;
             gce::DebugDrawService& m_DebugDrawService;
@@ -35,7 +36,6 @@ namespace tervis
             gce::SceneService& m_SceneService;
             SRTMService& m_SRTMService;
             ChunkCacheService& m_ChunkCacheService;
-
             std::vector<Tile> m_VisibleTiles;
             const uint32_t m_MaxZoomLevel;
             const double m_SSEThreshold;

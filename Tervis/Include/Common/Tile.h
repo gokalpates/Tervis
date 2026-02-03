@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <string>
 
 namespace tervis
 {
@@ -14,6 +15,9 @@ namespace tervis
             uint32_t GetZoom() const;
             uint32_t GetX() const;
             uint32_t GetY() const;
+
+            std::string GetTileString() const;
+            static Tile FromTileString(const std::string& string);
 
             bool operator==(const Tile& other) const;
 

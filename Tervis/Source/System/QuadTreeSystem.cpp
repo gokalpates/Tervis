@@ -95,11 +95,12 @@ namespace tervis
         gce::ICamera* camera = m_CameraService.GetActiveCamera();
         const Tile rootTile = Tile(0u, 0u, 0u);
         const glm::ivec2 framebufferSize = m_WindowService.GetFramebufferSize();
+
         auto& activeScene = m_SceneService.GetActiveScene();
         auto& registry = activeScene.GetRegistry();
+        registry.clear<TerrainChunkComponent>();
 
         m_VisibleTiles.clear();
-        registry.clear<TerrainChunkComponent>();
 
         TraverseRecursive(camera, rootTile, framebufferSize);
 
@@ -119,6 +120,8 @@ namespace tervis
         double sse = ComputeSSE(camera, tile, framebufferSize, estimatedBoundingBox);
         if ((tile.GetZoom() == m_MaxZoomLevel) || (sse < m_SSEThreshold))
         {
+            CreateTerrainChunkEntity(tile);
+
             m_VisibleTiles.push_back(tile);
             m_ChunkCacheService.TryGenerateOrTouchChunk(tile, m_GridSize);
             return;
@@ -205,5 +208,13 @@ namespace tervis
         double fov = glm::radians(camera->GetCameraFov());
 
         return (geometricError * screenHeight) / (2.0 * distance * std::tan(fov * 0.5));
+    }
+
+    void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile)
+    {
+        auto& activeScene = m_SceneService.GetActiveScene();
+        auto& registry = activeScene.GetRegistry();
+
+        activeScene.CreateEntity(tile.GetTileString());
     }
 }  // namespace tervis
