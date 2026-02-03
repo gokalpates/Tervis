@@ -2,6 +2,7 @@
 
 #include "Common/CoordinateConverter.h"
 #include "Common/TerrainChunkView.h"
+#include "Scene/Component/TerrainChunkComponent.h"
 
 namespace tervis
 {
@@ -9,6 +10,7 @@ namespace tervis
         : m_CameraService(services.GetCameraService()),
           m_DebugDrawService(services.GetDebugDrawService()),
           m_WindowService(services.GetWindowService()),
+          m_SceneService(services.GetSceneService()),
           m_SRTMService(clientServices.GetSRTMService()),
           m_ChunkCacheService(clientServices.GetChunkCacheService()),
           m_MaxZoomLevel(24u),
@@ -93,8 +95,11 @@ namespace tervis
         gce::ICamera* camera = m_CameraService.GetActiveCamera();
         const Tile rootTile = Tile(0u, 0u, 0u);
         const glm::ivec2 framebufferSize = m_WindowService.GetFramebufferSize();
+        auto& activeScene = m_SceneService.GetActiveScene();
+        auto& registry = activeScene.GetRegistry();
 
         m_VisibleTiles.clear();
+        registry.clear<TerrainChunkComponent>();
 
         TraverseRecursive(camera, rootTile, framebufferSize);
 
