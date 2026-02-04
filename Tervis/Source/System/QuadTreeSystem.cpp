@@ -3,6 +3,8 @@
 #include "Common/CoordinateConverter.h"
 #include "Common/TerrainChunkView.h"
 #include "Scene/Component/TerrainChunkComponent.h"
+#include "Scene/Component/gceTransformComponent.h"
+#include "Scene/Component/gceMeshComponent.h"
 
 namespace tervis
 {
@@ -11,6 +13,7 @@ namespace tervis
           m_DebugDrawService(services.GetDebugDrawService()),
           m_WindowService(services.GetWindowService()),
           m_SceneService(services.GetSceneService()),
+          m_ResourceManagerService(services.GetResourceManagerService()),
           m_SRTMService(clientServices.GetSRTMService()),
           m_ChunkCacheService(clientServices.GetChunkCacheService()),
           m_MaxZoomLevel(24u),
@@ -101,7 +104,11 @@ namespace tervis
 
         TraverseRecursive(camera, rootTile, framebufferSize);
 
-        m_ChunkCacheService.EvictCache();
+        auto evictedTiles = m_ChunkCacheService.EvictCache();
+        for (auto& evicted : evictedTiles)
+        {
+            m_ResourceManagerService.DestroyGpuMesh(evicted.GetTileString());
+        }
     }
 
     void QuadTreeSystem::TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize)
@@ -117,9 +124,9 @@ namespace tervis
         double sse = ComputeSSE(camera, tile, framebufferSize, estimatedBoundingBox);
         if ((tile.GetZoom() == m_MaxZoomLevel) || (sse < m_SSEThreshold))
         {
-            CreateTerrainChunkEntity(tile);
             m_VisibleTiles.push_back(tile);
             m_ChunkCacheService.TryGenerateOrTouchChunk(tile, m_GridSize);
+            CreateTerrainChunkEntity(tile);
 
             return;
         }
@@ -207,13 +214,71 @@ namespace tervis
         return (geometricError * screenHeight) / (2.0 * distance * std::tan(fov * 0.5));
     }
 
+    void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile) const
+    {
+        auto& activeScene = m_SceneService.GetActiveScene();
+        auto& registry = activeScene.GetRegistry();
+
+        const auto entityName = tile.GetTileString();
+        auto entity = activeScene.CreateEntity(entityName);
+
+        auto center = GetTerrainChunkCenter(tile);
+
+        registry.emplace_or_replace<gce::TransformComponent>(entity, center, glm::dvec3(0.0), glm::dvec3(1.0));
+        registry.emplace<TerrainChunkComponent>(entity, tile);
+        CreateTerrainMeshComponent(registry, entity, tile, center);
+
+        activeScene.SetEntityTransformDirty(entity);
+    }
+
+    glm::dvec3 QuadTreeSystem::GetTerrainChunkCenter(const Tile& tile) const
+    {
+        const auto& boundingBox = m_ChunkCacheService.GetChunks().at(tile).GetBoundingBox();
+
+        auto center = (boundingBox.m_Minimum + boundingBox.m_Maximum) / 2.0;
+        center.y = 0.0;
+
+        return center;
+    }
+
+    void QuadTreeSystem::CreateTerrainMeshComponent(entt::registry& registry,
+                                                    entt::entity entity,
+                                                    const Tile& tile,
+                                                    const glm::dvec3& center) const
+    {
+        const auto meshName = tile.GetTileString();
+        if (!m_ResourceManagerService.HasGpuMesh(meshName))
+        {
+            const auto& globalMesh = m_ChunkCacheService.GetChunks().at(tile).GetMesh();
+
+            std::vector<glm::vec3> localMesh;
+            localMesh.reserve(m_GridSize * m_GridSize);
+
+            for (auto& globalVertex : globalMesh)
+            {
+                localMesh.push_back(globalVertex - center);
+            }
+
+            std::vector<uint32_t> indices = {0u};  // TODO: REMOVE THIS IN FUTURE! FOUND AN ENGINE FLAW!
+
+            gce::Resource<gce::CpuMesh> terrainChunkMesh;
+            terrainChunkMesh->SetVertexStrideInBytes(12u);
+            terrainChunkMesh->SetVertices(localMesh);
+            terrainChunkMesh->SetIndices(indices);
+            m_ResourceManagerService.CreateGpuMesh(meshName, terrainChunkMesh);
+        }
+
+        registry.emplace<gce::MeshComponent>(entity, meshName);
+    }
+
     void QuadTreeSystem::ClearTerrainChunkEntities() const
     {
         auto& activeScene = m_SceneService.GetActiveScene();
         auto& registry = activeScene.GetRegistry();
 
         auto destroyView = registry.view<TerrainChunkComponent>();
-        std::vector<entt::entity> shouldBeDestroyed(destroyView.size());
+        std::vector<entt::entity> shouldBeDestroyed;
+        shouldBeDestroyed.reserve(destroyView.size());
 
         for (const auto& entity : destroyView)
         {
@@ -224,14 +289,5 @@ namespace tervis
         {
             registry.destroy(entity);
         }
-    }
-
-    void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile) const
-    {
-        auto& activeScene = m_SceneService.GetActiveScene();
-        auto& registry = activeScene.GetRegistry();
-
-        auto entity = activeScene.CreateEntity(tile.GetTileString());
-        registry.emplace<TerrainChunkComponent>(entity, tile);
     }
 }  // namespace tervis
