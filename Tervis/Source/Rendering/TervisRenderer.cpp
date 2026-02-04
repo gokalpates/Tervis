@@ -24,7 +24,8 @@ namespace tervis
           m_IsRenderingDoneSemaphores({}),
           m_MousePickingPipeline(services),
           m_UnlitTexturedPipeline(services),
-          m_UnlitColoredPipeline(services)
+          m_UnlitColoredPipeline(services),
+          m_TerrainPipeline(services)
 
     {
     }
@@ -40,6 +41,7 @@ namespace tervis
         m_MousePickingPipeline.Initialize(m_FramesInFlightCount);
         m_UnlitTexturedPipeline.Initialize(m_FramesInFlightCount);
         m_UnlitColoredPipeline.Initialize(m_FramesInFlightCount);
+        m_TerrainPipeline.Initialize(m_FramesInFlightCount);
         m_DebugDrawService.Initialize(VK_FORMAT_R8G8B8A8_UNORM, VK_FORMAT_D32_SFLOAT, m_FramesInFlightCount);
     }
 
@@ -104,6 +106,7 @@ namespace tervis
         vkDeviceWaitIdle(m_Device);
 
         m_DebugDrawService.Shutdown();
+        m_TerrainPipeline.Shutdown();
         m_UnlitColoredPipeline.Shutdown();
         m_UnlitTexturedPipeline.Shutdown();
         m_MousePickingPipeline.Shutdown();
@@ -273,6 +276,7 @@ namespace tervis
             {
                 m_UnlitTexturedPipeline.Draw(commandBuffer, m_CurrentFrame);
                 m_UnlitColoredPipeline.Draw(commandBuffer, m_CurrentFrame);
+                m_TerrainPipeline.Draw(commandBuffer, m_CurrentFrame);
                 m_DebugDrawService.Draw(commandBuffer, m_CurrentFrame);
             }
 
