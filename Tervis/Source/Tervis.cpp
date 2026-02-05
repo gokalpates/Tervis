@@ -17,16 +17,19 @@ namespace tervis
                 m_ClientServices.Initialize();
 
                 SetRenderer(std::make_unique<TervisRenderer>(engineServices));
-
-                constexpr auto runInBoth = gce::SimulationState::Idle | gce::SimulationState::Running;
-                AddSystem(std::make_unique<SRTMDataLoaderSystem>(engineServices, m_ClientServices), runInBoth);
-                AddSystem(std::make_unique<QuadTreeSystem>(engineServices, m_ClientServices), runInBoth);
-                AddSystem(std::make_unique<TervisEditorSystem>(engineServices, m_ClientServices), runInBoth);
             }
 
             ~Tervis() override
             {
                 m_ClientServices.Shutdown();
+            }
+
+            void RegisterClientSystems(gce::Services& engineServices) override
+            {
+                constexpr auto runInBoth = gce::SimulationState::Idle | gce::SimulationState::Running;
+                AddSystem(std::make_unique<SRTMDataLoaderSystem>(engineServices, m_ClientServices), runInBoth);
+                AddSystem(std::make_unique<QuadTreeSystem>(engineServices, m_ClientServices), runInBoth);
+                AddSystem(std::make_unique<TervisEditorSystem>(engineServices, m_ClientServices), runInBoth);
             }
 
         private:
