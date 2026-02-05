@@ -68,32 +68,6 @@ namespace tervis
 
             m_DebugDrawService.DrawAlignedBox(topLeftGL, bottomRightGL);
         }
-
-        // m_DebugDrawService.BeginPoints();
-        // m_DebugDrawService.SetColor(green);
-        //
-        // const auto& chunks = m_ChunkCacheService.GetChunks();
-        // for (const auto& visibleTile : m_VisibleTiles)
-        //{
-        //     const auto& chunk = chunks.at(visibleTile);
-        //     const auto& mesh = chunk.GetMesh();
-        //
-        //     for (const auto& vertex : mesh)
-        //     {
-        //         if (vertex.y >= 2.0)
-        //         {
-        //             m_DebugDrawService.SetColor(green);
-        //         }
-        //         else
-        //         {
-        //             m_DebugDrawService.SetColor(blue);
-        //         }
-        //
-        //         m_DebugDrawService.Vertex(vertex);
-        //     }
-        // }
-        //
-        // m_DebugDrawService.End();
     }
 
     void QuadTreeSystem::Traverse()
