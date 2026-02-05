@@ -31,6 +31,7 @@ namespace tervis
 
     void QuadTreeSystem::Initialize()
     {
+        CreateGridIndexBuffer();
     }
 
     void QuadTreeSystem::Update()
@@ -189,6 +190,42 @@ namespace tervis
         double fov = glm::radians(camera->GetCameraFov());
 
         return (geometricError * screenHeight) / (2.0 * distance * std::tan(fov * 0.5));
+    }
+
+    void QuadTreeSystem::CreateGridIndexBuffer()
+    {
+        const uint32_t traverseSize = m_GridSize - 1u;
+
+        std::vector<uint32_t> indices;
+        indices.reserve(traverseSize * traverseSize * 6u);
+
+        for (uint32_t y = 0; y < traverseSize; y++)
+        {
+            for (uint32_t x = 0; x < traverseSize; x++)
+            {
+                uint32_t baseIndex = m_GridSize * y + x;
+                uint32_t rightIndex = baseIndex + 1u;
+                uint32_t bottomIndex = baseIndex + m_GridSize;
+                uint32_t bottomRightIndex = rightIndex + m_GridSize;
+
+                indices.push_back(baseIndex);
+                indices.push_back(bottomIndex);
+                indices.push_back(rightIndex);
+
+                indices.push_back(rightIndex);
+                indices.push_back(bottomIndex);
+                indices.push_back(bottomRightIndex);
+            }
+        }
+
+        std::vector<float> vertices = {0.f};  // TODO: REMOVE THIS IN FUTURE! FOUND AN ENGINE FLAW!
+
+        gce::Resource<gce::CpuMesh> mesh;
+        mesh->SetVertexStrideInBytes(4u);
+        mesh->SetVertices(vertices);
+        mesh->SetIndices(indices);
+
+        m_ResourceManagerService.CreateGpuMesh("TerrainGridIndexBufferMesh", mesh);
     }
 
     void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile) const

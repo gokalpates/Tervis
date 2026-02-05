@@ -73,14 +73,17 @@ namespace tervis
         UpdateCameraUniformBuffers(currentFrame);
 
         const VkDeviceSize offset = 0ull;
+        auto& indexBufferMesh = m_ResourceManagerService.GetGpuMesh("TerrainGridIndexBufferMesh").Get();
+        vkCmdBindIndexBuffer(commandBuffer, indexBufferMesh.m_IndexBuffer.m_Buffer, offset, VK_INDEX_TYPE_UINT32);
+
         for (const auto entity : view)
         {
             const auto& meshComponent = view.get<gce::MeshComponent>(entity);
             const auto& viewRelativeTransformComponent = view.get<gce::ViewRelativeTransformComponent>(entity);
 
-            auto& gpuMesh = m_ResourceManagerService.GetGpuMesh(meshComponent.m_Meshes[0u].m_Name).Get();
+            auto& vertexBufferMesh = m_ResourceManagerService.GetGpuMesh(meshComponent.m_Meshes[0u].m_Name).Get();
 
-            vkCmdBindVertexBuffers(commandBuffer, 0u, 1u, &gpuMesh.m_VertexBuffer.m_Buffer, &offset);
+            vkCmdBindVertexBuffers(commandBuffer, 0u, 1u, &vertexBufferMesh.m_VertexBuffer.m_Buffer, &offset);
 
             PushConstantData pushConstantData{};
             pushConstantData.m_Model = viewRelativeTransformComponent.m_ViewRelativeTransform;
@@ -89,7 +92,7 @@ namespace tervis
             vkCmdPushConstants(commandBuffer, m_PipelineLayout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0u,
                                sizeof(PushConstantData), &pushConstantData);
 
-            vkCmdDraw(commandBuffer, gpuMesh.m_VertexCount, 1u, 0u, 0u);
+            vkCmdDrawIndexed(commandBuffer, indexBufferMesh.m_IndexCount, 1u, 0u, 0, 0u);
         }
 
         m_GraphicsService.EndCommandLabel(commandBuffer);
@@ -178,7 +181,6 @@ namespace tervis
         gce::GraphicsPipelineBuilder builder;
         builder.SetRenderingInfo(renderingInfo);
         builder.SetShaderStages(shaderStages);
-        builder.SetPrimitiveTopology(VK_PRIMITIVE_TOPOLOGY_POINT_LIST);
         builder.SetVertexInputState(bindings, attributes);
         builder.SetDepthStencilState(true, true, false);
         builder.SetColorBlendAttachment(colorBlendState);
@@ -206,7 +208,7 @@ namespace tervis
             m_GraphicsService.UpdateUniformBufferBindlessDescriptorSet(m_CameraUniformBuffers[i]);
         }
     };
-    
+
     void tervis::TerrainPipeline::DestroyCameraUniformBuffers()
     {
         m_GraphicsService.QueueNBufferDeletion(m_CameraUniformBuffers);

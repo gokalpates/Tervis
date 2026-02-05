@@ -29,6 +29,7 @@ namespace tervis
                               const glm::ivec2& framebufferSize,
                               const BoundingBox& currentBoundingBox) const;
 
+            void CreateGridIndexBuffer();
             void CreateTerrainChunkEntity(const Tile& tile) const;
             glm::dvec3 GetTerrainChunkCenter(const Tile& tile) const;
             void CreateTerrainMeshComponent(entt::registry& registry,
