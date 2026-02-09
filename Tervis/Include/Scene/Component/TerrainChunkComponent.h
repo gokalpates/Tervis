@@ -6,10 +6,12 @@ namespace tervis
 {
     struct TerrainChunkComponent
     {
-            TerrainChunkComponent(const Tile& tile) : m_Tile(tile)
+            TerrainChunkComponent(const Tile& tile, uint32_t terrainGridIndexCount)
+                : m_Tile(tile), m_TileGridIndexCount(terrainGridIndexCount)
             {
             }
 
             Tile m_Tile;
+            uint32_t m_TileGridIndexCount;
     };
 }  // namespace tervis

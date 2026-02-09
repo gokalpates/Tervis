@@ -29,10 +29,10 @@ namespace tervis
                               const glm::ivec2& framebufferSize,
                               const BoundingBox& currentBoundingBox) const;
 
-            void CreateGridIndexBuffer();
+            void CreateTerrainGridIndexBuffer();
             void CreateTerrainChunkEntity(const Tile& tile) const;
             glm::dvec3 GetTerrainChunkCenter(const Tile& tile) const;
-            void CreateTerrainMeshComponent(entt::registry& registry,
+            void CreateTerrainChunkComponent(entt::registry& registry,
                                             entt::entity entity,
                                             const Tile& tile,
                                             const glm::dvec3& center) const;
@@ -43,8 +43,10 @@ namespace tervis
             gce::WindowService& m_WindowService;
             gce::SceneService& m_SceneService;
             gce::ResourceManagerService& m_ResourceManagerService;
+            gce::GraphicsService& m_GraphicsService;
             SRTMService& m_SRTMService;
             ChunkCacheService& m_ChunkCacheService;
+            uint32_t m_TerrainGridIndexCount;
             std::vector<Tile> m_VisibleTiles;
             const uint32_t m_MaxZoomLevel;
             const double m_SSEThreshold;

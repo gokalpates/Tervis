@@ -3,9 +3,8 @@
 #include <Core/gceBuildType.h>
 #include <Graphics/gceGraphicsPipelineBuilder.h>
 
-#include <Scene/Component/gceMeshComponent.h>
 #include <Scene/Component/gceViewRelativeTransformComponent.h>
-#include "Scene/Component/TerrainRendererTag.h"
+#include "Scene/Component/TerrainChunkComponent.h"
 
 namespace tervis
 {
@@ -56,7 +55,7 @@ namespace tervis
         auto& activeScene = m_SceneService.GetActiveScene();
         auto& registry = activeScene.GetRegistry();
 
-        auto view = registry.view<gce::MeshComponent, gce::ViewRelativeTransformComponent, TerrainRendererTag>();
+        auto view = registry.view<gce::ViewRelativeTransformComponent, TerrainChunkComponent>();
         if (view.begin() == view.end())
         {
             return;
@@ -73,17 +72,17 @@ namespace tervis
         UpdateCameraUniformBuffers(currentFrame);
 
         const VkDeviceSize offset = 0ull;
-        auto& indexBufferMesh = m_ResourceManagerService.GetGpuMesh("TerrainGridIndexBufferMesh").Get();
-        vkCmdBindIndexBuffer(commandBuffer, indexBufferMesh.m_IndexBuffer.m_Buffer, offset, VK_INDEX_TYPE_UINT32);
+        auto indexBuffer = m_ResourceManagerService.GetGpuBuffer("IndexBuffer_TerrainGrid").Get();
+        vkCmdBindIndexBuffer(commandBuffer, indexBuffer.m_Buffer, offset, VK_INDEX_TYPE_UINT32);
 
         for (const auto entity : view)
         {
-            const auto& meshComponent = view.get<gce::MeshComponent>(entity);
             const auto& viewRelativeTransformComponent = view.get<gce::ViewRelativeTransformComponent>(entity);
+            const auto& terrainChunkComponent = view.get<TerrainChunkComponent>(entity);
 
-            auto& vertexBufferMesh = m_ResourceManagerService.GetGpuMesh(meshComponent.m_Meshes[0u].m_Name).Get();
+            auto vertexBuffer = m_ResourceManagerService.GetGpuBuffer(terrainChunkComponent.m_Tile.GetTileString()).Get();
 
-            vkCmdBindVertexBuffers(commandBuffer, 0u, 1u, &vertexBufferMesh.m_VertexBuffer.m_Buffer, &offset);
+            vkCmdBindVertexBuffers(commandBuffer, 0u, 1u, &vertexBuffer.m_Buffer, &offset);
 
             PushConstantData pushConstantData{};
             pushConstantData.m_Model = viewRelativeTransformComponent.m_ViewRelativeTransform;
@@ -92,7 +91,7 @@ namespace tervis
             vkCmdPushConstants(commandBuffer, m_PipelineLayout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0u,
                                sizeof(PushConstantData), &pushConstantData);
 
-            vkCmdDrawIndexed(commandBuffer, indexBufferMesh.m_IndexCount, 1u, 0u, 0, 0u);
+            vkCmdDrawIndexed(commandBuffer, terrainChunkComponent.m_TileGridIndexCount, 1u, 0u, 0, 0u);
         }
 
         m_GraphicsService.EndCommandLabel(commandBuffer);
