@@ -20,9 +20,9 @@ namespace tervis
         auto topLeftGL = coordinateConverter::ToGL({topLeftWebMercator.m_XInMeters, topLeftWebMercator.m_YInMeters, 0.0});
 
         auto deltaWGS84Longitude =
-            (corners.m_BottomRightCorner.m_LongitudeInDegrees - corners.m_TopLeftCorner.m_LongitudeInDegrees) / gridSize;
+            (corners.m_BottomRightCorner.m_LongitudeInDegrees - corners.m_TopLeftCorner.m_LongitudeInDegrees) / (gridSize - 1u);
         auto deltaWGS84Latitude =
-            (corners.m_BottomRightCorner.m_LatitudeInDegrees - corners.m_TopLeftCorner.m_LatitudeInDegrees) / gridSize;
+            (corners.m_BottomRightCorner.m_LatitudeInDegrees - corners.m_TopLeftCorner.m_LatitudeInDegrees) / (gridSize - 1u);
 
         m_BoundingBox.m_Minimum = glm::dvec3(std::numeric_limits<double>::max());
         m_BoundingBox.m_Maximum = glm::dvec3(std::numeric_limits<double>::lowest());
