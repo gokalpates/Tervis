@@ -32,6 +32,7 @@ namespace tervis
     void QuadTreeSystem::Initialize()
     {
         CreateTerrainGridIndexBuffer();
+        CreateTerrainGridTextureCoordinateBuffer();
     }
 
     void QuadTreeSystem::Update()
@@ -195,6 +196,28 @@ namespace tervis
             m_GraphicsService.CreateIndexBuffer(indices, "IndexBuffer_TerrainGrid", "StagingBuffer_TerrainGridIndexBuffer");
 
         m_ResourceManagerService.CreateGpuBuffer("IndexBuffer_TerrainGrid", indexBuffer);
+    }
+
+    void QuadTreeSystem::CreateTerrainGridTextureCoordinateBuffer()
+    {
+        float textureDelta = 1.f / static_cast<float>((m_GridSize - 1u));
+
+        std::vector<glm::vec2> textureCoordinates;
+        textureCoordinates.reserve(m_GridSize * m_GridSize);
+
+        for (uint32_t y = 0; y < m_GridSize; y++)
+        {
+            for (uint32_t x = 0; x < m_GridSize; x++)
+            {
+                textureCoordinates.emplace_back(x * textureDelta, y * textureDelta);
+            }
+        }
+
+        gce::Resource<gce::GpuBuffer> textureCoordinateBuffer;
+        textureCoordinateBuffer.Get() = m_GraphicsService.CreateVertexBuffer(
+            textureCoordinates, "VertexBuffer_TerrainGridTextureCoords", "StagingBuffer_TerrainGridTextureCoordsVertexBuffer");
+
+        m_ResourceManagerService.CreateGpuBuffer("VertexBuffer_TerrainGridTextureCoords", textureCoordinateBuffer);
     }
 
     void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile) const

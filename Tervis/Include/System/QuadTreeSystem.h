@@ -28,12 +28,13 @@ namespace tervis
                               const BoundingBox& currentBoundingBox) const;
 
             void CreateTerrainGridIndexBuffer();
+            void CreateTerrainGridTextureCoordinateBuffer();
             void CreateTerrainChunkEntity(const Tile& tile) const;
             glm::dvec3 GetTerrainChunkCenter(const Tile& tile) const;
             void CreateTerrainChunkComponent(entt::registry& registry,
-                                            entt::entity entity,
-                                            const Tile& tile,
-                                            const glm::dvec3& center) const;
+                                             entt::entity entity,
+                                             const Tile& tile,
+                                             const glm::dvec3& center) const;
             void ClearTerrainChunkEntities() const;
 
             gce::CameraService& m_CameraService;
