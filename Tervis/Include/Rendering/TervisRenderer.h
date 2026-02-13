@@ -4,6 +4,8 @@
 #include <Rendering/Pipeline/gceUnlitColoredPipeline.h>
 #include <Rendering/Pipeline/gceMousePickingPipeline.h>
 
+#include "Rendering/Pipeline/TerrainPipeline.h"
+
 namespace tervis
 {
     class TervisRenderer : public gce::IRenderer
@@ -71,5 +73,6 @@ namespace tervis
             gce::MousePickingPipeline m_MousePickingPipeline;
             gce::UnlitTexturedPipeline m_UnlitTexturedPipeline;
             gce::UnlitColoredPipeline m_UnlitColoredPipeline;
+            TerrainPipeline m_TerrainPipeline;
     };
 }  // namespace tervis

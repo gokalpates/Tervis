@@ -3,7 +3,7 @@
 namespace tervis
 {
     SRTMService::SRTMService(gce::Services& services)
-        : m_DebugDrawService(services.GetDebugDrawService()), m_MinimumHeight(-2.0), m_MaximumHeight(9000.0)
+        : m_DebugDrawService(services.GetDebugDrawService()), m_MinimumHeight(0.0), m_MaximumHeight(9000.0)
     {
     }
 

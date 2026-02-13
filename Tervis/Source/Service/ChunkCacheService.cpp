@@ -19,7 +19,7 @@ namespace tervis
         return m_Chunks;
     }
 
-    void ChunkCacheService::EvictCache()
+    std::vector<Tile> ChunkCacheService::EvictCache()
     {
         uint64_t currentFrame = m_StatisticsService.GetFrameCount();
 
@@ -40,6 +40,8 @@ namespace tervis
             m_LoggerService.Info("Chunk evictioned at: Z:{} X:{} Y:{}", evictionatee.GetZoom(), evictionatee.GetX(),
                                  evictionatee.GetY());
         }
+
+        return evictionatees;
     }
 
     void ChunkCacheService::TryGenerateOrTouchChunk(const Tile& tile, uint32_t gridSize)

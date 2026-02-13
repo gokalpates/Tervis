@@ -45,11 +45,6 @@ namespace tervis
         int32_t x0 = static_cast<int32_t>(std::floor(pixelX));
         int32_t y0 = static_cast<int32_t>(std::floor(pixelY));
 
-        if (x0 < 0 || x0 >= static_cast<int32_t>(m_Size.x) || y0 < 0 || y0 >= static_cast<int32_t>(m_Size.y))
-        {
-            return WGS84Point3D(point.m_LongitudeInDegrees, point.m_LatitudeInDegrees, minimumHeight);
-        }
-
         int32_t x1 = std::min(x0 + 1, static_cast<int32_t>(m_Size.x) - 1);
         int32_t y1 = std::min(y0 + 1, static_cast<int32_t>(m_Size.y) - 1);
 

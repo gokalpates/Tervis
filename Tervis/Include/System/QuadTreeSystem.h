@@ -22,21 +22,31 @@ namespace tervis
             void Draw() const;
 
             void Traverse();
-            void TraverseRecursive(gce::ICamera* camera,
-                                   const Tile& tile,
-                                   const glm::ivec2& framebufferSize);
+            void TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize);
             bool IsTileInFrontOfCamera(gce::ICamera* camera, const Tile& tile) const;
             double ComputeSSE(gce::ICamera* camera,
                               const Tile& tile,
                               const glm::ivec2& framebufferSize,
                               const BoundingBox& currentBoundingBox) const;
 
+            void CreateTerrainGridIndexBuffer();
+            void CreateTerrainChunkEntity(const Tile& tile) const;
+            glm::dvec3 GetTerrainChunkCenter(const Tile& tile) const;
+            void CreateTerrainChunkComponent(entt::registry& registry,
+                                            entt::entity entity,
+                                            const Tile& tile,
+                                            const glm::dvec3& center) const;
+            void ClearTerrainChunkEntities() const;
+
             gce::CameraService& m_CameraService;
             gce::DebugDrawService& m_DebugDrawService;
             gce::WindowService& m_WindowService;
+            gce::SceneService& m_SceneService;
+            gce::ResourceManagerService& m_ResourceManagerService;
+            gce::GraphicsService& m_GraphicsService;
             SRTMService& m_SRTMService;
             ChunkCacheService& m_ChunkCacheService;
-
+            uint32_t m_TerrainGridIndexCount;
             std::vector<Tile> m_VisibleTiles;
             const uint32_t m_MaxZoomLevel;
             const double m_SSEThreshold;
