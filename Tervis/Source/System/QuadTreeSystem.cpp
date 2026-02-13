@@ -16,6 +16,7 @@ namespace tervis
           m_SceneService(services.GetSceneService()),
           m_ResourceManagerService(services.GetResourceManagerService()),
           m_GraphicsService(services.GetGraphicsService()),
+          m_PathService(services.GetPathService()),
           m_SRTMService(clientServices.GetSRTMService()),
           m_ChunkCacheService(clientServices.GetChunkCacheService()),
           m_TerrainGridIndexCount(0u),
@@ -33,6 +34,7 @@ namespace tervis
     {
         CreateTerrainGridIndexBuffer();
         CreateTerrainGridTextureCoordinateBuffer();
+        CreateTerrainSampleTexture();
     }
 
     void QuadTreeSystem::Update()
@@ -218,6 +220,15 @@ namespace tervis
             textureCoordinates, "VertexBuffer_TerrainGridTextureCoords", "StagingBuffer_TerrainGridTextureCoordsVertexBuffer");
 
         m_ResourceManagerService.CreateGpuBuffer("VertexBuffer_TerrainGridTextureCoords", textureCoordinateBuffer);
+    }
+
+    void QuadTreeSystem::CreateTerrainSampleTexture()
+    {
+        gce::Resource<gce::CpuImage> sampleImage;
+        sampleImage->LoadFromDisk(m_PathService.Resolve("ClientAsset/Texture/Debug.jpg"), true, false);
+
+        auto& gpuImage = m_ResourceManagerService.CreateGpuImage("Image_TerrainGridSampleTexture", sampleImage, true);
+        m_GraphicsService.UpdateImageBindlessDescriptorSet(*gpuImage);
     }
 
     void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile) const

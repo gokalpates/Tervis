@@ -18,6 +18,7 @@ namespace tervis
     {
             glm::mat4 m_Model;
             uint32_t m_CameraUniformBufferIndex;
+            uint32_t m_TileTextureIndex;
     };
 
     TerrainPipeline::TerrainPipeline(gce::Services& services)
@@ -72,11 +73,13 @@ namespace tervis
         UpdateCameraUniformBuffers(currentFrame);
 
         const VkDeviceSize offset = 0ull;
-        auto indexBuffer = m_ResourceManagerService.GetGpuBuffer("IndexBuffer_TerrainGrid").Get();
+        auto& indexBuffer = m_ResourceManagerService.GetGpuBuffer("IndexBuffer_TerrainGrid").Get();
         vkCmdBindIndexBuffer(commandBuffer, indexBuffer.m_Buffer, offset, VK_INDEX_TYPE_UINT32);
 
-        auto textureCoordinateBuffer = m_ResourceManagerService.GetGpuBuffer("VertexBuffer_TerrainGridTextureCoords");
+        auto& textureCoordinateBuffer = m_ResourceManagerService.GetGpuBuffer("VertexBuffer_TerrainGridTextureCoords");
         vkCmdBindVertexBuffers(commandBuffer, 1u, 1u, &textureCoordinateBuffer->m_Buffer, &offset);
+
+        auto& tileTexture = m_ResourceManagerService.GetGpuImage("Image_TerrainGridSampleTexture");
 
         for (const auto entity : view)
         {
@@ -90,6 +93,7 @@ namespace tervis
             PushConstantData pushConstantData{};
             pushConstantData.m_Model = viewRelativeTransformComponent.m_ViewRelativeTransform;
             pushConstantData.m_CameraUniformBufferIndex = static_cast<uint32_t>(m_CameraUniformBuffers[currentFrame].m_Handle);
+            pushConstantData.m_TileTextureIndex = static_cast<uint32_t>(tileTexture->m_Handle);
 
             vkCmdPushConstants(commandBuffer, m_PipelineLayout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0u,
                                sizeof(PushConstantData), &pushConstantData);
@@ -197,7 +201,7 @@ namespace tervis
         builder.SetColorBlendAttachment(colorBlendState);
         builder.SetDynamicState(dynamicStates);
         builder.SetPipelineLayout(m_PipelineLayout);
-        builder.SetPolygonMode(VK_POLYGON_MODE_LINE);
+        //builder.SetPolygonMode(VK_POLYGON_MODE_LINE);
 
         m_Pipeline = m_GraphicsService.CreateGraphicsPipeline(builder.Build(), "GraphicsPipeline_TerrainPipeline");
 

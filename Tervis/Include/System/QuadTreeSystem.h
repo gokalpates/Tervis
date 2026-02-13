@@ -29,6 +29,7 @@ namespace tervis
 
             void CreateTerrainGridIndexBuffer();
             void CreateTerrainGridTextureCoordinateBuffer();
+            void CreateTerrainSampleTexture();
             void CreateTerrainChunkEntity(const Tile& tile) const;
             glm::dvec3 GetTerrainChunkCenter(const Tile& tile) const;
             void CreateTerrainChunkComponent(entt::registry& registry,
@@ -43,6 +44,7 @@ namespace tervis
             gce::SceneService& m_SceneService;
             gce::ResourceManagerService& m_ResourceManagerService;
             gce::GraphicsService& m_GraphicsService;
+            gce::PathService& m_PathService;
             SRTMService& m_SRTMService;
             ChunkCacheService& m_ChunkCacheService;
             uint32_t m_TerrainGridIndexCount;
