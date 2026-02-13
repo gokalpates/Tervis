@@ -75,6 +75,9 @@ namespace tervis
         auto indexBuffer = m_ResourceManagerService.GetGpuBuffer("IndexBuffer_TerrainGrid").Get();
         vkCmdBindIndexBuffer(commandBuffer, indexBuffer.m_Buffer, offset, VK_INDEX_TYPE_UINT32);
 
+        auto textureCoordinateBuffer = m_ResourceManagerService.GetGpuBuffer("VertexBuffer_TerrainGridTextureCoords");
+        vkCmdBindVertexBuffers(commandBuffer, 1u, 1u, &textureCoordinateBuffer->m_Buffer, &offset);
+
         for (const auto entity : view)
         {
             const auto& viewRelativeTransformComponent = view.get<gce::ViewRelativeTransformComponent>(entity);
@@ -159,16 +162,25 @@ namespace tervis
         std::vector<VkPipelineShaderStageCreateInfo> shaderStages;
         m_GraphicsService.CreateShaderStages(vertexShaderModule, fragmentShaderModule, shaderStages);
 
-        std::vector<VkVertexInputBindingDescription> bindings(1u);
+        std::vector<VkVertexInputBindingDescription> bindings(2u);
         bindings[0u].binding = 0u;
         bindings[0u].inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
         bindings[0u].stride = 12u;
 
-        std::vector<VkVertexInputAttributeDescription> attributes(1u);
+        bindings[1u].binding = 1u;
+        bindings[1u].inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
+        bindings[1].stride = 8u;
+
+        std::vector<VkVertexInputAttributeDescription> attributes(2u);
         attributes[0u].binding = 0u;
         attributes[0u].location = 0u;
         attributes[0u].offset = 0u;
         attributes[0u].format = VK_FORMAT_R32G32B32_SFLOAT;
+
+        attributes[1u].binding = 1u;
+        attributes[1u].location = 1u;
+        attributes[1u].offset = 0u;
+        attributes[1u].format = VK_FORMAT_R32G32_SFLOAT;
 
         VkPipelineColorBlendAttachmentState colorBlendState = {};
         colorBlendState.colorWriteMask =
