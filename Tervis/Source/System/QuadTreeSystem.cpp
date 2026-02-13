@@ -37,38 +37,10 @@ namespace tervis
     void QuadTreeSystem::Update()
     {
         Traverse();
-        Draw();
     }
 
     void QuadTreeSystem::Shutdown()
     {
-    }
-
-    void QuadTreeSystem::Draw() const
-    {
-        //constexpr glm::vec4 red = glm::vec4(1.f, 0.f, 0.f, 1.f);
-        //constexpr glm::vec4 green = glm::vec4(0.f, 1.f, 0.f, 1.f);
-        //constexpr glm::vec4 blue = glm::vec4(0.f, 0.f, 1.f, 1.f);
-        //m_DebugDrawService.SetColor(red);
-        //m_DebugDrawService.SetSize(5.f);
-        //
-        //for (const auto& tile : m_VisibleTiles)
-        //{
-        //    auto tileBoundingBox = coordinateConverter::ToWGS84BoundingBox2D(tile);
-        //
-        //    const auto& topLeftWgs84 = tileBoundingBox.m_TopLeftCorner;
-        //    const auto& bottomRightWgs84 = tileBoundingBox.m_BottomRightCorner;
-        //
-        //    const auto topLeftWebMercator = coordinateConverter::ToWebMercator(
-        //        WGS84Point3D(topLeftWgs84.m_LongitudeInDegrees, topLeftWgs84.m_LatitudeInDegrees));
-        //    const auto bottomRightWebMercator = coordinateConverter::ToWebMercator(
-        //        WGS84Point3D(bottomRightWgs84.m_LongitudeInDegrees, bottomRightWgs84.m_LatitudeInDegrees));
-        //
-        //    const auto topLeftGL = coordinateConverter::ToGL(topLeftWebMercator);
-        //    const auto bottomRightGL = coordinateConverter::ToGL(bottomRightWebMercator);
-        //
-        //    m_DebugDrawService.DrawAlignedBox(topLeftGL, bottomRightGL);
-        //}
     }
 
     void QuadTreeSystem::Traverse()
@@ -78,7 +50,6 @@ namespace tervis
         const glm::ivec2 framebufferSize = m_WindowService.GetFramebufferSize();
 
         ClearTerrainChunkEntities();
-        m_VisibleTiles.clear();
 
         TraverseRecursive(camera, rootTile, framebufferSize);
 
@@ -102,7 +73,6 @@ namespace tervis
         double sse = ComputeSSE(camera, tile, framebufferSize, estimatedBoundingBox);
         if ((tile.GetZoom() == m_MaxZoomLevel) || (sse < m_SSEThreshold))
         {
-            m_VisibleTiles.push_back(tile);
             m_ChunkCacheService.TryGenerateOrTouchChunk(tile, m_GridSize);
             CreateTerrainChunkEntity(tile);
 

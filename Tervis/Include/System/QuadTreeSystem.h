@@ -19,8 +19,6 @@ namespace tervis
             void Shutdown() override;
 
         private:
-            void Draw() const;
-
             void Traverse();
             void TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize);
             bool IsTileInFrontOfCamera(gce::ICamera* camera, const Tile& tile) const;
@@ -47,7 +45,6 @@ namespace tervis
             SRTMService& m_SRTMService;
             ChunkCacheService& m_ChunkCacheService;
             uint32_t m_TerrainGridIndexCount;
-            std::vector<Tile> m_VisibleTiles;
             const uint32_t m_MaxZoomLevel;
             const double m_SSEThreshold;
             const uint32_t m_GridSize;
