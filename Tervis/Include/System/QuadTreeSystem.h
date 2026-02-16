@@ -19,8 +19,6 @@ namespace tervis
             void Shutdown() override;
 
         private:
-            void Draw() const;
-
             void Traverse();
             void TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize);
             bool IsTileInFrontOfCamera(gce::ICamera* camera, const Tile& tile) const;
@@ -30,12 +28,14 @@ namespace tervis
                               const BoundingBox& currentBoundingBox) const;
 
             void CreateTerrainGridIndexBuffer();
+            void CreateTerrainGridTextureCoordinateBuffer();
+            void CreateTerrainSampleTexture();
             void CreateTerrainChunkEntity(const Tile& tile) const;
             glm::dvec3 GetTerrainChunkCenter(const Tile& tile) const;
             void CreateTerrainChunkComponent(entt::registry& registry,
-                                            entt::entity entity,
-                                            const Tile& tile,
-                                            const glm::dvec3& center) const;
+                                             entt::entity entity,
+                                             const Tile& tile,
+                                             const glm::dvec3& center) const;
             void ClearTerrainChunkEntities() const;
 
             gce::CameraService& m_CameraService;
@@ -44,10 +44,10 @@ namespace tervis
             gce::SceneService& m_SceneService;
             gce::ResourceManagerService& m_ResourceManagerService;
             gce::GraphicsService& m_GraphicsService;
+            gce::PathService& m_PathService;
             SRTMService& m_SRTMService;
             ChunkCacheService& m_ChunkCacheService;
             uint32_t m_TerrainGridIndexCount;
-            std::vector<Tile> m_VisibleTiles;
             const uint32_t m_MaxZoomLevel;
             const double m_SSEThreshold;
             const uint32_t m_GridSize;

@@ -16,6 +16,7 @@ namespace tervis
           m_SceneService(services.GetSceneService()),
           m_ResourceManagerService(services.GetResourceManagerService()),
           m_GraphicsService(services.GetGraphicsService()),
+          m_PathService(services.GetPathService()),
           m_SRTMService(clientServices.GetSRTMService()),
           m_ChunkCacheService(clientServices.GetChunkCacheService()),
           m_TerrainGridIndexCount(0u),
@@ -32,43 +33,17 @@ namespace tervis
     void QuadTreeSystem::Initialize()
     {
         CreateTerrainGridIndexBuffer();
+        CreateTerrainGridTextureCoordinateBuffer();
+        CreateTerrainSampleTexture();
     }
 
     void QuadTreeSystem::Update()
     {
         Traverse();
-        Draw();
     }
 
     void QuadTreeSystem::Shutdown()
     {
-    }
-
-    void QuadTreeSystem::Draw() const
-    {
-        //constexpr glm::vec4 red = glm::vec4(1.f, 0.f, 0.f, 1.f);
-        //constexpr glm::vec4 green = glm::vec4(0.f, 1.f, 0.f, 1.f);
-        //constexpr glm::vec4 blue = glm::vec4(0.f, 0.f, 1.f, 1.f);
-        //m_DebugDrawService.SetColor(red);
-        //m_DebugDrawService.SetSize(5.f);
-        //
-        //for (const auto& tile : m_VisibleTiles)
-        //{
-        //    auto tileBoundingBox = coordinateConverter::ToWGS84BoundingBox2D(tile);
-        //
-        //    const auto& topLeftWgs84 = tileBoundingBox.m_TopLeftCorner;
-        //    const auto& bottomRightWgs84 = tileBoundingBox.m_BottomRightCorner;
-        //
-        //    const auto topLeftWebMercator = coordinateConverter::ToWebMercator(
-        //        WGS84Point3D(topLeftWgs84.m_LongitudeInDegrees, topLeftWgs84.m_LatitudeInDegrees));
-        //    const auto bottomRightWebMercator = coordinateConverter::ToWebMercator(
-        //        WGS84Point3D(bottomRightWgs84.m_LongitudeInDegrees, bottomRightWgs84.m_LatitudeInDegrees));
-        //
-        //    const auto topLeftGL = coordinateConverter::ToGL(topLeftWebMercator);
-        //    const auto bottomRightGL = coordinateConverter::ToGL(bottomRightWebMercator);
-        //
-        //    m_DebugDrawService.DrawAlignedBox(topLeftGL, bottomRightGL);
-        //}
     }
 
     void QuadTreeSystem::Traverse()
@@ -78,7 +53,6 @@ namespace tervis
         const glm::ivec2 framebufferSize = m_WindowService.GetFramebufferSize();
 
         ClearTerrainChunkEntities();
-        m_VisibleTiles.clear();
 
         TraverseRecursive(camera, rootTile, framebufferSize);
 
@@ -102,7 +76,6 @@ namespace tervis
         double sse = ComputeSSE(camera, tile, framebufferSize, estimatedBoundingBox);
         if ((tile.GetZoom() == m_MaxZoomLevel) || (sse < m_SSEThreshold))
         {
-            m_VisibleTiles.push_back(tile);
             m_ChunkCacheService.TryGenerateOrTouchChunk(tile, m_GridSize);
             CreateTerrainChunkEntity(tile);
 
@@ -225,6 +198,37 @@ namespace tervis
             m_GraphicsService.CreateIndexBuffer(indices, "IndexBuffer_TerrainGrid", "StagingBuffer_TerrainGridIndexBuffer");
 
         m_ResourceManagerService.CreateGpuBuffer("IndexBuffer_TerrainGrid", indexBuffer);
+    }
+
+    void QuadTreeSystem::CreateTerrainGridTextureCoordinateBuffer()
+    {
+        float textureDelta = 1.f / static_cast<float>((m_GridSize - 1u));
+
+        std::vector<glm::vec2> textureCoordinates;
+        textureCoordinates.reserve(m_GridSize * m_GridSize);
+
+        for (uint32_t y = 0; y < m_GridSize; y++)
+        {
+            for (uint32_t x = 0; x < m_GridSize; x++)
+            {
+                textureCoordinates.emplace_back(x * textureDelta, y * textureDelta);
+            }
+        }
+
+        gce::Resource<gce::GpuBuffer> textureCoordinateBuffer;
+        textureCoordinateBuffer.Get() = m_GraphicsService.CreateVertexBuffer(
+            textureCoordinates, "VertexBuffer_TerrainGridTextureCoords", "StagingBuffer_TerrainGridTextureCoordsVertexBuffer");
+
+        m_ResourceManagerService.CreateGpuBuffer("VertexBuffer_TerrainGridTextureCoords", textureCoordinateBuffer);
+    }
+
+    void QuadTreeSystem::CreateTerrainSampleTexture()
+    {
+        gce::Resource<gce::CpuImage> sampleImage;
+        sampleImage->LoadFromDisk(m_PathService.Resolve("ClientAsset/Texture/Debug.jpg"), true, false);
+
+        auto& gpuImage = m_ResourceManagerService.CreateGpuImage("Image_TerrainGridSampleTexture", sampleImage, true);
+        m_GraphicsService.UpdateImageBindlessDescriptorSet(*gpuImage);
     }
 
     void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile) const
