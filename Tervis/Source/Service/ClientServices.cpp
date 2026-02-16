@@ -28,4 +28,9 @@ namespace tervis
     {
         return m_ChunkCacheService;
     }
+
+    TileService& ClientServices::GetTileService()
+    {
+        return m_TileService;
+    }
 }  // namespace tervis
