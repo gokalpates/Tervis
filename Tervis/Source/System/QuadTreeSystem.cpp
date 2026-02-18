@@ -19,8 +19,9 @@ namespace tervis
           m_PathService(services.GetPathService()),
           m_SRTMService(clientServices.GetSRTMService()),
           m_ChunkCacheService(clientServices.GetChunkCacheService()),
+          m_TileService(clientServices.GetTileService()),
           m_TerrainGridIndexCount(0u),
-          m_MaxZoomLevel(24u),
+          m_MaxZoomLevel(14u),
           m_SSEThreshold(500.0),
           m_GridSize(64u)
     {
@@ -77,6 +78,7 @@ namespace tervis
         if ((tile.GetZoom() == m_MaxZoomLevel) || (sse < m_SSEThreshold))
         {
             m_ChunkCacheService.TryGenerateOrTouchChunk(tile, m_GridSize);
+            m_TileService.TryLoadTile(tile);
             CreateTerrainChunkEntity(tile);
 
             return;
@@ -281,7 +283,7 @@ namespace tervis
             m_ResourceManagerService.CreateGpuBuffer(meshName, terrainChunkVertexBuffer);
         }
 
-        registry.emplace<TerrainChunkComponent>(entity, tile, m_TerrainGridIndexCount);
+        registry.emplace<TerrainChunkComponent>(entity, tile, m_TerrainGridIndexCount, m_TileService.HasTile(tile));
     }
 
     void QuadTreeSystem::ClearTerrainChunkEntities() const

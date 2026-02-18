@@ -79,12 +79,26 @@ namespace tervis
         auto& textureCoordinateBuffer = m_ResourceManagerService.GetGpuBuffer("VertexBuffer_TerrainGridTextureCoords");
         vkCmdBindVertexBuffers(commandBuffer, 1u, 1u, &textureCoordinateBuffer->m_Buffer, &offset);
 
-        auto& tileTexture = m_ResourceManagerService.GetGpuImage("Image_TerrainGridSampleTexture");
+        uint32_t defaultTextureIndex =
+            static_cast<uint32_t>(m_ResourceManagerService.GetGpuImage("Image_TerrainGridSampleTexture")->m_Handle);
+        uint32_t textureIndex = defaultTextureIndex;
 
         for (const auto entity : view)
         {
             const auto& viewRelativeTransformComponent = view.get<gce::ViewRelativeTransformComponent>(entity);
             const auto& terrainChunkComponent = view.get<TerrainChunkComponent>(entity);
+
+            if (terrainChunkComponent.m_HasTileTexture)
+            {
+                const auto& tile = terrainChunkComponent.m_Tile;
+                const auto& tileName = fmt::format("{}_{}_{}", tile.GetZoom(), tile.GetX(), tile.GetY());
+
+                textureIndex = static_cast<uint32_t>(m_ResourceManagerService.GetGpuImage(tileName)->m_Handle);
+            }
+            else
+            {
+                textureIndex = defaultTextureIndex;
+            }
 
             auto vertexBuffer = m_ResourceManagerService.GetGpuBuffer(terrainChunkComponent.m_Tile.GetTileString()).Get();
 
@@ -93,7 +107,7 @@ namespace tervis
             PushConstantData pushConstantData{};
             pushConstantData.m_Model = viewRelativeTransformComponent.m_ViewRelativeTransform;
             pushConstantData.m_CameraUniformBufferIndex = static_cast<uint32_t>(m_CameraUniformBuffers[currentFrame].m_Handle);
-            pushConstantData.m_TileTextureIndex = static_cast<uint32_t>(tileTexture->m_Handle);
+            pushConstantData.m_TileTextureIndex = textureIndex;
 
             vkCmdPushConstants(commandBuffer, m_PipelineLayout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0u,
                                sizeof(PushConstantData), &pushConstantData);
@@ -201,7 +215,7 @@ namespace tervis
         builder.SetColorBlendAttachment(colorBlendState);
         builder.SetDynamicState(dynamicStates);
         builder.SetPipelineLayout(m_PipelineLayout);
-        //builder.SetPolygonMode(VK_POLYGON_MODE_LINE);
+        // builder.SetPolygonMode(VK_POLYGON_MODE_LINE);
 
         m_Pipeline = m_GraphicsService.CreateGraphicsPipeline(builder.Build(), "GraphicsPipeline_TerrainPipeline");
 

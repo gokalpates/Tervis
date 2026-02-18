@@ -47,6 +47,7 @@ namespace tervis
             gce::PathService& m_PathService;
             SRTMService& m_SRTMService;
             ChunkCacheService& m_ChunkCacheService;
+            TileService& m_TileService;
             uint32_t m_TerrainGridIndexCount;
             const uint32_t m_MaxZoomLevel;
             const double m_SSEThreshold;
