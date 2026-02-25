@@ -13,10 +13,12 @@ namespace tervis
 
     void ClientServices::Initialize()
     {
+        m_TileService.Initialize();
     }
 
     void ClientServices::Shutdown()
     {
+        m_TileService.Shutdown();
     }
 
     SRTMService& ClientServices::GetSRTMService()

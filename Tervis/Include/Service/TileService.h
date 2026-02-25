@@ -14,6 +14,9 @@ namespace tervis
             TileService(gce::Services& services);
             ~TileService();
 
+            void Initialize();
+            void Shutdown();
+
             bool HasTile(const Tile& tile) const;
             bool TryLoadTile(const Tile& tile);
 
@@ -26,5 +29,6 @@ namespace tervis
             bool LoadTile(const Tile& tile);
 
             std::unordered_set<Tile> m_Tiles;
+            VkSampler m_Sampler;
     };
 }  // namespace tervis
