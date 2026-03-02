@@ -3,7 +3,7 @@
 namespace tervis
 {
     ClientServices::ClientServices(gce::Services& services)
-        : m_SRTMDataService(services), m_ChunkCacheService(services, m_SRTMDataService)
+        : m_SRTMDataService(services), m_ChunkCacheService(services, m_SRTMDataService), m_TileService(services)
     {
     }
 
@@ -13,10 +13,12 @@ namespace tervis
 
     void ClientServices::Initialize()
     {
+        m_TileService.Initialize();
     }
 
     void ClientServices::Shutdown()
     {
+        m_TileService.Shutdown();
     }
 
     SRTMService& ClientServices::GetSRTMService()
@@ -27,5 +29,10 @@ namespace tervis
     ChunkCacheService& ClientServices::GetChunkCacheService()
     {
         return m_ChunkCacheService;
+    }
+
+    TileService& ClientServices::GetTileService()
+    {
+        return m_TileService;
     }
 }  // namespace tervis

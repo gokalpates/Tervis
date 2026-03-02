@@ -4,6 +4,7 @@
 
 #include "Service/SRTMService.h"
 #include "Service/ChunkCacheService.h"
+#include "Service/TileService.h"
 
 namespace tervis
 {
@@ -18,9 +19,11 @@ namespace tervis
 
             SRTMService& GetSRTMService();
             ChunkCacheService& GetChunkCacheService();
+            TileService& GetTileService();
 
         private:
             SRTMService m_SRTMDataService;
             ChunkCacheService m_ChunkCacheService;
+            TileService m_TileService;
     };
 }  // namespace tervis

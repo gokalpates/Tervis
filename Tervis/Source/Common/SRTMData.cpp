@@ -39,14 +39,18 @@ namespace tervis
     {
         double pixelX = (point.m_LongitudeInDegrees - m_BoundingBox.m_TopLeftCorner.m_LongitudeInDegrees) /
                         m_WorldFileData.PixelSizeXInDegrees;
+
         double pixelY = (point.m_LatitudeInDegrees - m_BoundingBox.m_TopLeftCorner.m_LatitudeInDegrees) /
                         m_WorldFileData.PixelSizeYInDegrees;
 
-        int32_t x0 = static_cast<int32_t>(std::floor(pixelX));
-        int32_t y0 = static_cast<int32_t>(std::floor(pixelY));
+        pixelX = glm::clamp(pixelX, 0.0, double(m_Size.x - 1));
+        pixelY = glm::clamp(pixelY, 0.0, double(m_Size.y - 1));
 
-        int32_t x1 = std::min(x0 + 1, static_cast<int32_t>(m_Size.x) - 1);
-        int32_t y1 = std::min(y0 + 1, static_cast<int32_t>(m_Size.y) - 1);
+        int32_t x0 = int32_t(pixelX);
+        int32_t y0 = int32_t(pixelY);
+
+        int32_t x1 = std::min(x0 + 1, int32_t(m_Size.x - 1));
+        int32_t y1 = std::min(y0 + 1, int32_t(m_Size.y - 1));
 
         double fx = pixelX - x0;
         double fy = pixelY - y0;
@@ -59,9 +63,10 @@ namespace tervis
         double h0 = h00 * (1.0 - fx) + h10 * fx;
         double h1 = h01 * (1.0 - fx) + h11 * fx;
         double height = h0 * (1.0 - fy) + h1 * fy;
+
         height = glm::clamp(height, minimumHeight, maximumHeight);
 
-        return WGS84Point3D(point.m_LongitudeInDegrees, point.m_LatitudeInDegrees, height);
+        return {point.m_LongitudeInDegrees, point.m_LatitudeInDegrees, height};
     }
 
     bool SRTMData::LoadSRTMDataFromDisk(const std::filesystem::path& filePath)
