@@ -215,7 +215,6 @@ namespace tervis
         builder.SetColorBlendAttachment(colorBlendState);
         builder.SetDynamicState(dynamicStates);
         builder.SetPipelineLayout(m_PipelineLayout);
-        // builder.SetPolygonMode(VK_POLYGON_MODE_LINE);
 
         m_Pipeline = m_GraphicsService.CreateGraphicsPipeline(builder.Build(), "GraphicsPipeline_TerrainPipeline");
 

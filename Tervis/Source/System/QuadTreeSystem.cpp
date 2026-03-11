@@ -169,7 +169,8 @@ namespace tervis
 
     void QuadTreeSystem::CreateTerrainGridIndexBuffer()
     {
-        const uint32_t traverseSize = m_GridSize - 1u;
+        const uint32_t traverseSize = m_GridSize + 1u;
+        const uint32_t skirtGridSize = m_GridSize + 2u;
 
         std::vector<uint32_t> indices;
         indices.reserve(traverseSize * traverseSize * 6u);
@@ -178,10 +179,10 @@ namespace tervis
         {
             for (uint32_t x = 0; x < traverseSize; x++)
             {
-                uint32_t baseIndex = m_GridSize * y + x;
+                uint32_t baseIndex = skirtGridSize * y + x;
                 uint32_t rightIndex = baseIndex + 1u;
-                uint32_t bottomIndex = baseIndex + m_GridSize;
-                uint32_t bottomRightIndex = rightIndex + m_GridSize;
+                uint32_t bottomIndex = baseIndex + skirtGridSize;
+                uint32_t bottomRightIndex = rightIndex + skirtGridSize;
 
                 indices.push_back(baseIndex);
                 indices.push_back(bottomIndex);
@@ -206,14 +207,16 @@ namespace tervis
     {
         float textureDelta = 1.f / static_cast<float>((m_GridSize - 1u));
 
-        std::vector<glm::vec2> textureCoordinates;
-        textureCoordinates.reserve(m_GridSize * m_GridSize);
+        const uint32_t skirtGridSize = m_GridSize + 2u;
 
-        for (uint32_t y = 0; y < m_GridSize; y++)
+        std::vector<glm::vec2> textureCoordinates;
+        textureCoordinates.reserve(skirtGridSize * skirtGridSize);
+
+        for (int32_t y = -1; y <= static_cast<int32_t>(m_GridSize); y++)
         {
-            for (uint32_t x = 0; x < m_GridSize; x++)
+            for (int32_t x = -1; x <= static_cast<int32_t>(m_GridSize); x++)
             {
-                textureCoordinates.emplace_back(x * textureDelta, y * textureDelta);
+                textureCoordinates.emplace_back(glm::clamp(x * textureDelta, 0.f, 1.f), glm::clamp(y * textureDelta, 0.f, 1.f));
             }
         }
 
