@@ -21,8 +21,8 @@ namespace tervis
           m_ChunkCacheService(clientServices.GetChunkCacheService()),
           m_TileService(clientServices.GetTileService()),
           m_TerrainGridIndexCount(0u),
-          m_MaxZoomLevel(14u),
-          m_SSEThreshold(500.0),
+          m_MaxZoomLevel(19u),
+          m_SSEThreshold(50.0),
           m_GridSize(64u)
     {
     }
