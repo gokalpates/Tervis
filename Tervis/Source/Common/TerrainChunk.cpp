@@ -24,14 +24,18 @@ namespace tervis
         auto deltaWGS84Latitude =
             (corners.m_BottomRightCorner.m_LatitudeInDegrees - corners.m_TopLeftCorner.m_LatitudeInDegrees) / (gridSize - 1u);
 
+        constexpr double skirtOffsetInMeters = 100.0;
+        const uint32_t skirtGridSize = gridSize + 2;
+
         m_BoundingBox.m_Minimum = glm::dvec3(std::numeric_limits<double>::max());
         m_BoundingBox.m_Maximum = glm::dvec3(std::numeric_limits<double>::lowest());
 
-        m_TerrainChunkVertices.resize(gridSize * gridSize);
+        m_TerrainChunkVertices.resize(skirtGridSize * skirtGridSize);
 
-        for (uint32_t sampleY = 0; sampleY < gridSize; sampleY++)
+        uint32_t vertexIndex = 0u;
+        for (int32_t sampleY = -1; sampleY <= static_cast<int32_t>(gridSize); sampleY++)
         {
-            for (uint32_t sampleX = 0; sampleX < gridSize; sampleX++)
+            for (int32_t sampleX = -1; sampleX <= static_cast<int32_t>(gridSize); sampleX++)
             {
                 WGS84Point2D samplingPoint = corners.m_TopLeftCorner;
                 samplingPoint.m_LongitudeInDegrees += sampleX * deltaWGS84Longitude;
@@ -40,7 +44,12 @@ namespace tervis
                 auto sample = srtmService.Sample(samplingPoint);
                 auto webMercator = coordinateConverter::ToWebMercator(sample);
                 auto gl = coordinateConverter::ToGL(webMercator);
-                m_TerrainChunkVertices[sampleY * gridSize + sampleX] = gl;
+
+                if (sampleX < 0 || sampleX >= static_cast<int32_t>(gridSize) || sampleY < 0 ||
+                    sampleY >= static_cast<int32_t>(gridSize))
+                {
+                    gl.y -= skirtOffsetInMeters;
+                }
 
                 m_BoundingBox.m_Minimum.x = std::min(m_BoundingBox.m_Minimum.x, gl.x);
                 m_BoundingBox.m_Minimum.y = std::min(m_BoundingBox.m_Minimum.y, gl.y);
@@ -49,6 +58,10 @@ namespace tervis
                 m_BoundingBox.m_Maximum.x = std::max(m_BoundingBox.m_Maximum.x, gl.x);
                 m_BoundingBox.m_Maximum.y = std::max(m_BoundingBox.m_Maximum.y, gl.y);
                 m_BoundingBox.m_Maximum.z = std::max(m_BoundingBox.m_Maximum.z, gl.z);
+
+                m_TerrainChunkVertices[vertexIndex] = gl;
+
+                vertexIndex += 1u;
             }
         }
     }
