@@ -21,6 +21,7 @@ namespace tervis
           m_ChunkCacheService(clientServices.GetChunkCacheService()),
           m_TileService(clientServices.GetTileService()),
           m_TerrainGridIndexCount(0u),
+          m_MinZoomLevel(0u),
           m_MaxZoomLevel(19u),
           m_SSEThreshold(50.0),
           m_GridSize(64u)
@@ -51,11 +52,12 @@ namespace tervis
     {
         gce::ICamera* camera = m_CameraService.GetActiveCamera();
         const Tile rootTile = Tile(0u, 0u, 0u);
+        Tile fallbackTile = rootTile;
         const glm::ivec2 framebufferSize = m_WindowService.GetFramebufferSize();
 
         ClearTerrainChunkEntities();
 
-        TraverseRecursive(camera, rootTile, framebufferSize);
+        TraverseRecursive(camera, rootTile, framebufferSize, fallbackTile);
 
         auto evictedTiles = m_ChunkCacheService.EvictCache();
         for (auto& evicted : evictedTiles)
@@ -64,7 +66,10 @@ namespace tervis
         }
     }
 
-    void QuadTreeSystem::TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize)
+    void QuadTreeSystem::TraverseRecursive(gce::ICamera* camera,
+                                           const Tile& tile,
+                                           const glm::ivec2& framebufferSize,
+                                           Tile fallbackTile)
     {
         if (!IsTileInFrontOfCamera(camera, tile))
         {
@@ -75,23 +80,40 @@ namespace tervis
         BoundingBox estimatedBoundingBox = view.Generate(m_SRTMService, tile, 8u);
 
         double sse = ComputeSSE(camera, tile, framebufferSize, estimatedBoundingBox);
-        if ((tile.GetZoom() == m_MaxZoomLevel) || (sse < m_SSEThreshold))
+        if ((tile.GetZoom() >= m_MinZoomLevel) && ((tile.GetZoom() == m_MaxZoomLevel) || (sse < m_SSEThreshold)))
         {
             m_ChunkCacheService.TryGenerateOrTouchChunk(tile, m_GridSize);
-            m_TileService.TryLoadTile(tile);
-            CreateTerrainChunkEntity(tile);
+
+            FallbackTransform fallbackTransform;
+
+            if (m_TileService.IsTileExist(tile))
+            {
+                m_TileService.TryLoadTile(tile);
+            }
+            else
+            {
+                m_TileService.TryLoadTile(fallbackTile);
+                fallbackTransform = ComputeFallbackTransform(tile, fallbackTile);
+            }
+
+            CreateTerrainChunkEntity(tile, fallbackTile, fallbackTransform);
 
             return;
+        }
+
+        if (m_TileService.IsTileExist(tile))
+        {
+            fallbackTile = tile;
         }
 
         auto zoom = tile.GetZoom() + 1u;
         auto x = tile.GetX() * 2u;
         auto y = tile.GetY() * 2u;
 
-        TraverseRecursive(camera, Tile(zoom, x, y), framebufferSize);
-        TraverseRecursive(camera, Tile(zoom, x + 1u, y), framebufferSize);
-        TraverseRecursive(camera, Tile(zoom, x, y + 1u), framebufferSize);
-        TraverseRecursive(camera, Tile(zoom, x + 1u, y + 1u), framebufferSize);
+        TraverseRecursive(camera, Tile(zoom, x, y), framebufferSize, fallbackTile);
+        TraverseRecursive(camera, Tile(zoom, x + 1u, y), framebufferSize, fallbackTile);
+        TraverseRecursive(camera, Tile(zoom, x, y + 1u), framebufferSize, fallbackTile);
+        TraverseRecursive(camera, Tile(zoom, x + 1u, y + 1u), framebufferSize, fallbackTile);
 
         return;
     }
@@ -236,7 +258,9 @@ namespace tervis
         m_GraphicsService.UpdateImageBindlessDescriptorSet(*gpuImage);
     }
 
-    void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile) const
+    void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile,
+                                                  const Tile& fallbackTile,
+                                                  const FallbackTransform& fallbackTransform) const
     {
         auto& activeScene = m_SceneService.GetActiveScene();
         auto& registry = activeScene.GetRegistry();
@@ -247,7 +271,7 @@ namespace tervis
         auto center = GetTerrainChunkCenter(tile);
 
         registry.emplace_or_replace<gce::TransformComponent>(entity, center, glm::dvec3(0.0), glm::dvec3(1.0));
-        CreateTerrainChunkComponent(registry, entity, tile, center);
+        CreateTerrainChunkComponent(registry, entity, tile, fallbackTile, fallbackTransform, center);
 
         activeScene.SetEntityTransformDirty(entity);
     }
@@ -265,6 +289,8 @@ namespace tervis
     void QuadTreeSystem::CreateTerrainChunkComponent(entt::registry& registry,
                                                      entt::entity entity,
                                                      const Tile& tile,
+                                                     const Tile& fallbackTile,
+                                                     const FallbackTransform& fallbackTransform,
                                                      const glm::dvec3& center) const
     {
         const auto meshName = tile.GetTileString();
@@ -286,7 +312,8 @@ namespace tervis
             m_ResourceManagerService.CreateGpuBuffer(meshName, terrainChunkVertexBuffer);
         }
 
-        registry.emplace<TerrainChunkComponent>(entity, tile, m_TerrainGridIndexCount, m_TileService.HasTile(tile));
+        registry.emplace<TerrainChunkComponent>(entity, tile, m_TerrainGridIndexCount, m_TileService.IsTileExistInGPU(tile),
+                                                fallbackTile, fallbackTransform);
     }
 
     void QuadTreeSystem::ClearTerrainChunkEntities() const
@@ -307,5 +334,21 @@ namespace tervis
         {
             registry.destroy(entity);
         }
+    }
+
+    FallbackTransform QuadTreeSystem::ComputeFallbackTransform(const Tile& tile, const Tile& fallbackTile) const
+    {
+        FallbackTransform fallbackTransform;
+
+        uint32_t levelDifference = tile.GetZoom() - fallbackTile.GetZoom();
+        uint32_t factor = (1 << levelDifference);
+
+        uint32_t localX = tile.GetX() & (factor - 1);
+        uint32_t localY = tile.GetY() & (factor - 1);
+
+        fallbackTransform.m_Scale = 1.f / factor;
+        fallbackTransform.m_Offset = glm::vec2(localX, localY) * fallbackTransform.m_Scale;
+
+        return fallbackTransform;
     }
 }  // namespace tervis

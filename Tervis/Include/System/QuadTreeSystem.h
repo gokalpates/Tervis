@@ -5,6 +5,7 @@
 
 #include "Service/ClientServices.h"
 #include "Common/Tile.h"
+#include "Common/FallbackTransform.h"
 
 namespace tervis
 {
@@ -20,7 +21,10 @@ namespace tervis
 
         private:
             void Traverse();
-            void TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize);
+            void TraverseRecursive(gce::ICamera* camera,
+                                   const Tile& tile,
+                                   const glm::ivec2& framebufferSize,
+                                   Tile fallbackTile);
             bool IsTileInFrontOfCamera(gce::ICamera* camera, const Tile& tile) const;
             double ComputeSSE(gce::ICamera* camera,
                               const Tile& tile,
@@ -30,13 +34,18 @@ namespace tervis
             void CreateTerrainGridIndexBuffer();
             void CreateTerrainGridTextureCoordinateBuffer();
             void CreateTerrainSampleTexture();
-            void CreateTerrainChunkEntity(const Tile& tile) const;
+            void CreateTerrainChunkEntity(const Tile& tile,
+                                          const Tile& fallbackTile,
+                                          const FallbackTransform& fallbackTransform) const;
             glm::dvec3 GetTerrainChunkCenter(const Tile& tile) const;
             void CreateTerrainChunkComponent(entt::registry& registry,
                                              entt::entity entity,
                                              const Tile& tile,
+                                             const Tile& fallbackTile,
+                                             const FallbackTransform& fallbackTransform,
                                              const glm::dvec3& center) const;
             void ClearTerrainChunkEntities() const;
+            FallbackTransform ComputeFallbackTransform(const Tile& tile, const Tile& fallbackTile) const;
 
             gce::CameraService& m_CameraService;
             gce::DebugDrawService& m_DebugDrawService;
@@ -49,6 +58,7 @@ namespace tervis
             ChunkCacheService& m_ChunkCacheService;
             TileService& m_TileService;
             uint32_t m_TerrainGridIndexCount;
+            const uint32_t m_MinZoomLevel;
             const uint32_t m_MaxZoomLevel;
             const double m_SSEThreshold;
             const uint32_t m_GridSize;
