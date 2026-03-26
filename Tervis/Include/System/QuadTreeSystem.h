@@ -34,12 +34,15 @@ namespace tervis
             void CreateTerrainGridIndexBuffer();
             void CreateTerrainGridTextureCoordinateBuffer();
             void CreateTerrainSampleTexture();
-            void CreateTerrainChunkEntity(const Tile& tile, const Tile& fallbackTile) const;
+            void CreateTerrainChunkEntity(const Tile& tile,
+                                          const Tile& fallbackTile,
+                                          const FallbackTransform& fallbackTransform) const;
             glm::dvec3 GetTerrainChunkCenter(const Tile& tile) const;
             void CreateTerrainChunkComponent(entt::registry& registry,
                                              entt::entity entity,
                                              const Tile& tile,
                                              const Tile& fallbackTile,
+                                             const FallbackTransform& fallbackTransform,
                                              const glm::dvec3& center) const;
             void ClearTerrainChunkEntities() const;
             FallbackTransform ComputeFallbackTransform(const Tile& tile, const Tile& fallbackTile) const;

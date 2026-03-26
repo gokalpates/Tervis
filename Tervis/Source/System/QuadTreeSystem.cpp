@@ -95,7 +95,7 @@ namespace tervis
                 fallbackTransform = ComputeFallbackTransform(tile, fallbackTile);
             }
 
-            CreateTerrainChunkEntity(tile, fallbackTile);
+            CreateTerrainChunkEntity(tile, fallbackTile, fallbackTransform);
 
             return;
         }
@@ -257,7 +257,9 @@ namespace tervis
         m_GraphicsService.UpdateImageBindlessDescriptorSet(*gpuImage);
     }
 
-    void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile, const Tile& fallbackTile) const
+    void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile,
+                                                  const Tile& fallbackTile,
+                                                  const FallbackTransform& fallbackTransform) const
     {
         auto& activeScene = m_SceneService.GetActiveScene();
         auto& registry = activeScene.GetRegistry();
@@ -268,7 +270,7 @@ namespace tervis
         auto center = GetTerrainChunkCenter(tile);
 
         registry.emplace_or_replace<gce::TransformComponent>(entity, center, glm::dvec3(0.0), glm::dvec3(1.0));
-        CreateTerrainChunkComponent(registry, entity, tile, fallbackTile, center);
+        CreateTerrainChunkComponent(registry, entity, tile, fallbackTile, fallbackTransform, center);
 
         activeScene.SetEntityTransformDirty(entity);
     }
@@ -287,6 +289,7 @@ namespace tervis
                                                      entt::entity entity,
                                                      const Tile& tile,
                                                      const Tile& fallbackTile,
+                                                     const FallbackTransform& fallbackTransform,
                                                      const glm::dvec3& center) const
     {
         const auto meshName = tile.GetTileString();
