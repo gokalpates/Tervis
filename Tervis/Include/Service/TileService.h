@@ -17,6 +17,7 @@ namespace tervis
             void Initialize();
             void Shutdown();
 
+            bool IsTileExist(const Tile& tile) const;
             bool IsTileExistInGPU(const Tile& tile) const;
             bool IsTileExistOnDisk(const Tile& tile) const;
             bool TryLoadTile(const Tile& tile);

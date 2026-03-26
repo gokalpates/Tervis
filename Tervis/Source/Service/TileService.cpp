@@ -30,6 +30,15 @@ namespace tervis
         m_GraphicsService.DestroySampler(m_Sampler);
     }
 
+    bool TileService::IsTileExist(const Tile& tile) const
+    {
+        if (IsTileExistInGPU(tile) || IsTileExistOnDisk(tile))
+        {
+            return true;
+        }
+        return false;
+    }
+
     bool TileService::IsTileExistInGPU(const Tile& tile) const
     {
         return m_GpuCache.contains(tile);
