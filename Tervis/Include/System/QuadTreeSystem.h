@@ -58,6 +58,7 @@ namespace tervis
             ChunkCacheService& m_ChunkCacheService;
             TileService& m_TileService;
             uint32_t m_TerrainGridIndexCount;
+            const uint32_t m_MinZoomLevel;
             const uint32_t m_MaxZoomLevel;
             const double m_SSEThreshold;
             const uint32_t m_GridSize;
