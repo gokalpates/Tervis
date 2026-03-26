@@ -83,6 +83,8 @@ namespace tervis
         {
             m_ChunkCacheService.TryGenerateOrTouchChunk(tile, m_GridSize);
 
+            FallbackTransform fallbackTransform;
+
             if (m_TileService.IsTileExist(tile))
             {
                 m_TileService.TryLoadTile(tile);
@@ -90,7 +92,7 @@ namespace tervis
             else
             {
                 m_TileService.TryLoadTile(fallbackTile);
-                // compute fallback.
+                fallbackTransform = ComputeFallbackTransform(tile, fallbackTile);
             }
 
             CreateTerrainChunkEntity(tile, fallbackTile);
@@ -327,5 +329,21 @@ namespace tervis
         {
             registry.destroy(entity);
         }
+    }
+
+    FallbackTransform QuadTreeSystem::ComputeFallbackTransform(const Tile& tile, const Tile& fallbackTile) const
+    {
+        FallbackTransform fallbackTransform;
+
+        uint32_t levelDifference = tile.GetZoom() - fallbackTile.GetZoom();
+        uint32_t factor = (1 << levelDifference);
+
+        uint32_t localX = tile.GetX() & (factor - 1);
+        uint32_t localY = tile.GetY() & (factor - 1);
+
+        fallbackTransform.m_Scale = 1.f / factor;
+        fallbackTransform.m_Offset = glm::vec2(localX, localY) * fallbackTransform.m_Scale;
+
+        return fallbackTransform;
     }
 }  // namespace tervis

@@ -44,7 +44,7 @@ add_executable(Tervis
  "Source/Rendering/Pipeline/TerrainPipeline.cpp"
  "Include/Rendering/Pipeline/TerrainPipeline.h"
  "Include/Service/TileService.h"
- "Source/Service/TileService.cpp")
+ "Source/Service/TileService.cpp" "Include/Common/FallbackTransform.h")
 
 target_include_directories (Tervis PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/Include)
 

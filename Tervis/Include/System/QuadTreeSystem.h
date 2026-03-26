@@ -5,6 +5,7 @@
 
 #include "Service/ClientServices.h"
 #include "Common/Tile.h"
+#include "Common/FallbackTransform.h"
 
 namespace tervis
 {
@@ -41,6 +42,7 @@ namespace tervis
                                              const Tile& fallbackTile,
                                              const glm::dvec3& center) const;
             void ClearTerrainChunkEntities() const;
+            FallbackTransform ComputeFallbackTransform(const Tile& tile, const Tile& fallbackTile) const;
 
             gce::CameraService& m_CameraService;
             gce::DebugDrawService& m_DebugDrawService;
