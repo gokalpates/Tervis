@@ -20,7 +20,10 @@ namespace tervis
 
         private:
             void Traverse();
-            void TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize);
+            void TraverseRecursive(gce::ICamera* camera,
+                                   const Tile& tile,
+                                   const glm::ivec2& framebufferSize,
+                                   Tile fallbackTile);
             bool IsTileInFrontOfCamera(gce::ICamera* camera, const Tile& tile) const;
             double ComputeSSE(gce::ICamera* camera,
                               const Tile& tile,
@@ -30,11 +33,12 @@ namespace tervis
             void CreateTerrainGridIndexBuffer();
             void CreateTerrainGridTextureCoordinateBuffer();
             void CreateTerrainSampleTexture();
-            void CreateTerrainChunkEntity(const Tile& tile) const;
+            void CreateTerrainChunkEntity(const Tile& tile, const Tile& fallbackTile) const;
             glm::dvec3 GetTerrainChunkCenter(const Tile& tile) const;
             void CreateTerrainChunkComponent(entt::registry& registry,
                                              entt::entity entity,
                                              const Tile& tile,
+                                             const Tile& fallbackTile,
                                              const glm::dvec3& center) const;
             void ClearTerrainChunkEntities() const;
 

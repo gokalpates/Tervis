@@ -51,11 +51,12 @@ namespace tervis
     {
         gce::ICamera* camera = m_CameraService.GetActiveCamera();
         const Tile rootTile = Tile(0u, 0u, 0u);
+        Tile fallbackTile = rootTile;
         const glm::ivec2 framebufferSize = m_WindowService.GetFramebufferSize();
 
         ClearTerrainChunkEntities();
 
-        TraverseRecursive(camera, rootTile, framebufferSize);
+        TraverseRecursive(camera, rootTile, framebufferSize, fallbackTile);
 
         auto evictedTiles = m_ChunkCacheService.EvictCache();
         for (auto& evicted : evictedTiles)
@@ -64,7 +65,10 @@ namespace tervis
         }
     }
 
-    void QuadTreeSystem::TraverseRecursive(gce::ICamera* camera, const Tile& tile, const glm::ivec2& framebufferSize)
+    void QuadTreeSystem::TraverseRecursive(gce::ICamera* camera,
+                                           const Tile& tile,
+                                           const glm::ivec2& framebufferSize,
+                                           Tile fallbackTile)
     {
         if (!IsTileInFrontOfCamera(camera, tile))
         {
@@ -78,20 +82,35 @@ namespace tervis
         if ((tile.GetZoom() == m_MaxZoomLevel) || (sse < m_SSEThreshold))
         {
             m_ChunkCacheService.TryGenerateOrTouchChunk(tile, m_GridSize);
-            m_TileService.TryLoadTile(tile);
-            CreateTerrainChunkEntity(tile);
+
+            if (m_TileService.IsTileExist(tile))
+            {
+                m_TileService.TryLoadTile(tile);
+            }
+            else
+            {
+                m_TileService.TryLoadTile(fallbackTile);
+                // compute fallback.
+            }
+
+            CreateTerrainChunkEntity(tile, fallbackTile);
 
             return;
+        }
+
+        if (m_TileService.IsTileExist(tile))
+        {
+            fallbackTile = tile;
         }
 
         auto zoom = tile.GetZoom() + 1u;
         auto x = tile.GetX() * 2u;
         auto y = tile.GetY() * 2u;
 
-        TraverseRecursive(camera, Tile(zoom, x, y), framebufferSize);
-        TraverseRecursive(camera, Tile(zoom, x + 1u, y), framebufferSize);
-        TraverseRecursive(camera, Tile(zoom, x, y + 1u), framebufferSize);
-        TraverseRecursive(camera, Tile(zoom, x + 1u, y + 1u), framebufferSize);
+        TraverseRecursive(camera, Tile(zoom, x, y), framebufferSize, fallbackTile);
+        TraverseRecursive(camera, Tile(zoom, x + 1u, y), framebufferSize, fallbackTile);
+        TraverseRecursive(camera, Tile(zoom, x, y + 1u), framebufferSize, fallbackTile);
+        TraverseRecursive(camera, Tile(zoom, x + 1u, y + 1u), framebufferSize, fallbackTile);
 
         return;
     }
@@ -236,7 +255,7 @@ namespace tervis
         m_GraphicsService.UpdateImageBindlessDescriptorSet(*gpuImage);
     }
 
-    void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile) const
+    void QuadTreeSystem::CreateTerrainChunkEntity(const Tile& tile, const Tile& fallbackTile) const
     {
         auto& activeScene = m_SceneService.GetActiveScene();
         auto& registry = activeScene.GetRegistry();
@@ -247,7 +266,7 @@ namespace tervis
         auto center = GetTerrainChunkCenter(tile);
 
         registry.emplace_or_replace<gce::TransformComponent>(entity, center, glm::dvec3(0.0), glm::dvec3(1.0));
-        CreateTerrainChunkComponent(registry, entity, tile, center);
+        CreateTerrainChunkComponent(registry, entity, tile, fallbackTile, center);
 
         activeScene.SetEntityTransformDirty(entity);
     }
@@ -265,6 +284,7 @@ namespace tervis
     void QuadTreeSystem::CreateTerrainChunkComponent(entt::registry& registry,
                                                      entt::entity entity,
                                                      const Tile& tile,
+                                                     const Tile& fallbackTile,
                                                      const glm::dvec3& center) const
     {
         const auto meshName = tile.GetTileString();
