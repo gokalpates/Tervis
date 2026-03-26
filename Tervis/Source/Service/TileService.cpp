@@ -64,7 +64,7 @@ namespace tervis
         fullPath.replace_extension("png");
 
         gce::Resource<gce::CpuImage> cpuImage;
-        if (!cpuImage->LoadFromDisk(fullPath, true, false))
+        if (!cpuImage->LoadFromDisk(fullPath, false, false))
         {
             return false;
         }
