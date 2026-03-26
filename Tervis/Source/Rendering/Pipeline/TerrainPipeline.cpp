@@ -19,6 +19,9 @@ namespace tervis
             glm::mat4 m_Model;
             uint32_t m_CameraUniformBufferIndex;
             uint32_t m_TileTextureIndex;
+            float m_FallbackScale;
+            float m_FallbackOffsetX;
+            float m_FallbackOffsetY;
     };
 
     TerrainPipeline::TerrainPipeline(gce::Services& services)
@@ -110,6 +113,9 @@ namespace tervis
             pushConstantData.m_Model = viewRelativeTransformComponent.m_ViewRelativeTransform;
             pushConstantData.m_CameraUniformBufferIndex = static_cast<uint32_t>(m_CameraUniformBuffers[currentFrame].m_Handle);
             pushConstantData.m_TileTextureIndex = textureIndex;
+            pushConstantData.m_FallbackScale = terrainChunkComponent.m_FallbackTransform.m_Scale;
+            pushConstantData.m_FallbackOffsetX = terrainChunkComponent.m_FallbackTransform.m_Offset.x;
+            pushConstantData.m_FallbackOffsetY = terrainChunkComponent.m_FallbackTransform.m_Offset.y;
 
             vkCmdPushConstants(commandBuffer, m_PipelineLayout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0u,
                                sizeof(PushConstantData), &pushConstantData);
