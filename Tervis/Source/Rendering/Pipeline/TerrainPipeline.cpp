@@ -79,12 +79,10 @@ namespace tervis
         auto& textureCoordinateBuffer = m_ResourceManagerService.GetGpuBuffer("VertexBuffer_TerrainGridTextureCoords");
         vkCmdBindVertexBuffers(commandBuffer, 1u, 1u, &textureCoordinateBuffer->m_Buffer, &offset);
 
-        uint32_t defaultTextureIndex =
-            static_cast<uint32_t>(m_ResourceManagerService.GetGpuImage("Image_TerrainGridSampleTexture")->m_Handle);
-        uint32_t textureIndex = defaultTextureIndex;
-
         for (const auto entity : view)
         {
+            uint32_t textureIndex = 0u;
+
             const auto& viewRelativeTransformComponent = view.get<gce::ViewRelativeTransformComponent>(entity);
             const auto& terrainChunkComponent = view.get<TerrainChunkComponent>(entity);
 
@@ -97,7 +95,11 @@ namespace tervis
             }
             else
             {
-                textureIndex = defaultTextureIndex;
+                const auto& fallbackTile = terrainChunkComponent.m_FallbackTile;
+                const auto& fallbackTileName =
+                    fmt::format("{}_{}_{}", fallbackTile.GetZoom(), fallbackTile.GetX(), fallbackTile.GetY());
+
+                textureIndex = static_cast<uint32_t>(m_ResourceManagerService.GetGpuImage(fallbackTileName)->m_Handle);
             }
 
             auto vertexBuffer = m_ResourceManagerService.GetGpuBuffer(terrainChunkComponent.m_Tile.GetTileString()).Get();
