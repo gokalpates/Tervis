@@ -286,7 +286,7 @@ namespace tervis
             m_ResourceManagerService.CreateGpuBuffer(meshName, terrainChunkVertexBuffer);
         }
 
-        registry.emplace<TerrainChunkComponent>(entity, tile, m_TerrainGridIndexCount, m_TileService.HasTile(tile));
+        registry.emplace<TerrainChunkComponent>(entity, tile, m_TerrainGridIndexCount, m_TileService.IsTileExistInGPU(tile));
     }
 
     void QuadTreeSystem::ClearTerrainChunkEntities() const
